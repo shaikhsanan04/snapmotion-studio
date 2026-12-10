@@ -47,14 +47,9 @@ export function TemplateGallery({
     <div className="space-y-4">
       {Object.entries(GROUPS).map(([group, ids]) => (
         <div key={group}>
-          <div className="mb-1.5 flex items-center justify-between px-1">
-            <span className="font-mono text-[9px] font-medium uppercase tracking-[0.18em] text-mute">
-              {group}
-            </span>
-            <span className="font-mono text-[9px] tabular-nums text-faint">
-              {String(ids.length).padStart(2, '0')}
-            </span>
-          </div>
+          <h3 className="mb-1.5 px-1 font-mono text-[9px] font-medium uppercase tracking-[0.18em] text-mute">
+            {group}
+          </h3>
 
           <div className="grid grid-cols-2 gap-1">
             {ids.map((id) => {
@@ -68,7 +63,7 @@ export function TemplateGallery({
                   onClick={() => onSelect(id)}
                   title={meta.description}
                   aria-pressed={isActive}
-                  className={`group relative flex flex-col rounded-field border p-2 text-left transition-colors ${
+                  className={`group flex flex-col rounded-field border p-2 text-left transition-colors ${
                     isActive
                       ? 'border-ink bg-canvas'
                       : 'border-transparent hover:border-hairline hover:bg-canvas'
@@ -85,22 +80,12 @@ export function TemplateGallery({
                   </span>
 
                   <span
-                    className={`block text-[11.5px] font-medium leading-tight ${
+                    className={`block px-0.5 text-[11.5px] font-medium leading-tight ${
                       isActive ? 'text-ink' : 'text-body group-hover:text-ink'
                     }`}
                   >
                     {meta.short}
                   </span>
-                  <span className="mt-0.5 block font-mono text-[8px] uppercase tracking-[0.12em] text-faint">
-                    {group === 'Typography & Extras' ? 'Extra' : group.split(' ')[0]}
-                  </span>
-
-                  {isActive && (
-                    <span
-                      className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-ink"
-                      aria-hidden="true"
-                    />
-                  )}
                 </button>
               );
             })}

@@ -1,13 +1,11 @@
 import { ArrowUpRight, Download, Film, ImageDown } from 'lucide-react';
-import type { BgMode, Resolution } from '../types';
+import type { BgMode } from '../types';
 import { Panel } from './ui';
 
 export function ExportPanel({
   exporting,
   progress,
   label,
-  resolution,
-  duration,
   bgMode,
   onExport,
   onPng
@@ -15,40 +13,13 @@ export function ExportPanel({
   exporting: boolean;
   progress: number;
   label: string;
-  resolution: Resolution;
-  duration: number;
   bgMode: BgMode;
   onExport: (format: 'webm' | 'mp4') => void;
   onPng: () => void;
 }) {
   return (
-    <Panel
-      title="Export"
-      action={
-        <span className="inline-flex items-center gap-1 font-mono text-[8.5px] uppercase tracking-[0.12em] text-mute">
-          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
-          No watermark
-        </span>
-      }
-    >
+    <Panel title="Export">
       <div className="space-y-2.5">
-        <div className="grid grid-cols-3 divide-x divide-hairline overflow-hidden rounded-field border border-hairline">
-          {[
-            { label: 'Size', value: resolution === '1080p' ? '1080p' : '720p' },
-            { label: 'Rate', value: '60 fps' },
-            { label: 'Length', value: `${duration.toFixed(2)}s` }
-          ].map((item) => (
-            <div key={item.label} className="px-2 py-2 text-center">
-              <div className="font-mono text-[8px] font-medium uppercase tracking-[0.14em] text-mute">
-                {item.label}
-              </div>
-              <div className="mt-0.5 font-mono text-[11px] font-medium tabular-nums text-ink">
-                {item.value}
-              </div>
-            </div>
-          ))}
-        </div>
-
         <button
           type="button"
           disabled={exporting}

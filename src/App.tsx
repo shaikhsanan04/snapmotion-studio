@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, Moon, Sparkles, Sun } from 'lucide-react';
+import { Moon, Sparkles, Sun } from 'lucide-react';
 import { Stage } from './components/Stage';
 import { TemplateGallery } from './components/TemplateGallery';
 import { ContentPanel } from './components/ContentPanel';
@@ -319,7 +319,6 @@ export default function App() {
   );
 
   const activeMeta = TEMPLATES[config.template];
-  const templateCount = Object.keys(TEMPLATES).length;
 
   return (
     <div
@@ -331,10 +330,6 @@ export default function App() {
       <header className="sticky top-14 z-30 border-b border-hairline bg-canvas/85 backdrop-blur-xl">
         <div className="mx-auto flex h-14 max-w-[1760px] items-center gap-3 px-4 lg:px-6">
           <div className="flex min-w-0 items-center gap-2.5">
-            <span className="font-mono text-[9.5px] font-medium uppercase tracking-[0.18em] text-mute">
-              Studio
-            </span>
-            <span className="h-3.5 w-px shrink-0 bg-hairline" aria-hidden="true" />
             <span className="truncate text-[13px] font-medium text-ink">{activeMeta.label}</span>
             <span className="hidden truncate text-[12px] text-mute xl:inline">
               {activeMeta.description}
@@ -342,13 +337,6 @@ export default function App() {
           </div>
 
           <div className="ml-auto flex shrink-0 items-center gap-2">
-            <span className="hidden items-center gap-1.5 lg:flex">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
-              <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-mute">
-                Local render
-              </span>
-            </span>
-
             <select
               value={resolution}
               onChange={(event) => setResolution(event.target.value as Resolution)}
@@ -368,29 +356,16 @@ export default function App() {
             >
               {darkUi ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
             </button>
-
-            <a
-              href="/#learn-more"
-              className="hidden h-8 items-center gap-1 rounded-pill bg-ink px-3.5 text-[11.5px] font-medium text-canvas transition-opacity hover:opacity-85 sm:inline-flex"
-            >
-              Guide
-              <ArrowUpRight className="h-3 w-3" />
-            </a>
           </div>
         </div>
 
         {/* Spec strip */}
         <div className="border-t border-hairline-soft bg-elevated/50">
-          <div className="mx-auto flex h-8 max-w-[1760px] items-center gap-3 overflow-hidden px-4 font-mono text-[9px] uppercase tracking-[0.16em] text-mute lg:px-6">
-            <span className="truncate text-ink">{activeMeta.group}</span>
-            <span className="text-hairline" aria-hidden="true">·</span>
-            <span className="truncate">{activeMeta.short}</span>
-            <span className="ml-auto hidden shrink-0 gap-5 sm:flex">
-              <span>60 fps</span>
-              <span>{resolution === '1080p' ? '1920×1080' : '1280×720'}</span>
-              <span className="text-ink">
-                {bgMode === 'transparent' ? 'Alpha on' : bgMode === 'green' ? 'Key · green' : bgMode === 'magenta' ? 'Key · magenta' : 'Dark plate'}
-              </span>
+          <div className="mx-auto flex h-8 max-w-[1760px] items-center gap-5 overflow-hidden px-4 font-mono text-[9px] uppercase tracking-[0.16em] text-mute lg:px-6">
+            <span>60 fps</span>
+            <span>{resolution === '1080p' ? '1920×1080' : '1280×720'}</span>
+            <span className="text-ink">
+              {bgMode === 'transparent' ? 'Alpha on' : bgMode === 'green' ? 'Key · green' : bgMode === 'magenta' ? 'Key · magenta' : 'Dark plate'}
             </span>
           </div>
         </div>
@@ -400,15 +375,7 @@ export default function App() {
       <main className="mx-auto grid w-full max-w-[1760px] grid-cols-1 gap-3 p-3 lg:p-4 min-[1120px]:grid-cols-[300px_minmax(0,1fr)_320px] 2xl:grid-cols-[320px_minmax(0,1fr)_340px]">
         {/* Left rail */}
         <aside className="order-2 flex flex-col gap-3 pb-8 min-[1120px]:order-1 min-[1120px]:max-h-[calc(100vh-11.5rem)] min-[1120px]:overflow-y-auto min-[1120px]:pr-0.5 panel-scroll rail-mask">
-          <Panel
-            title="Graphics"
-            action={
-              <span className="font-mono text-[9.5px] tabular-nums text-faint">
-                {String(templateCount).padStart(2, '0')}
-              </span>
-            }
-            bodyClassName="p-2"
-          >
+          <Panel title="Graphics" bodyClassName="p-2">
             <TemplateGallery active={config.template} onSelect={handleSelectTemplate} />
           </Panel>
 
@@ -442,8 +409,6 @@ export default function App() {
             exporting={exporting}
             progress={progress}
             progressLabel={label}
-            templateLabel={activeMeta.label}
-            resolution={resolution}
             onAvatarFile={handleAvatarFile}
           />
         </section>
@@ -455,8 +420,6 @@ export default function App() {
             exporting={exporting}
             progress={progress}
             label={label}
-            resolution={resolution}
-            duration={duration}
             bgMode={bgMode}
             onExport={exportVideo}
             onPng={exportPng}

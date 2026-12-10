@@ -3,6 +3,8 @@ import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
 import type { Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
+import { TEMPLATES, TEMPLATE_ORDER } from './src/lib/presets';
+import type { TemplateId } from './src/types';
 
 const root = process.cwd();
 const page = (...parts: string[]) => resolve(root, ...parts);
@@ -45,6 +47,50 @@ ${urls}
 `;
 }
 
+/** Escapes text that is injected into the static HTML shell. */
+function escapeHtml(value: string) {
+  return value
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;');
+}
+
+/**
+ * Builds the homepage template library from the same metadata the studio uses,
+ * grouped by TEMPLATES[id].group. Keeps the crawlable HTML in sync with the app.
+ */
+function templateLibraryHtml() {
+  const groups = new Map<string, TemplateId[]>();
+  for (const id of TEMPLATE_ORDER) {
+    const group = TEMPLATES[id].group;
+    const ids = groups.get(group) ?? [];
+    ids.push(id);
+    groups.set(group, ids);
+  }
+
+  return `<div class="mt-8 space-y-8">
+${[...groups]
+    .map(
+      ([group, ids]) => `          <div>
+            <h3 class="font-mono text-[9.5px] font-medium uppercase tracking-[0.18em] text-mute">${escapeHtml(group)}</h3>
+            <div class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+${ids
+  .map((id) => {
+    const meta = TEMPLATES[id];
+    return `              <a href="/?template=${id}" class="group flex flex-col rounded-card border border-hairline bg-elevated p-5 transition-colors hover:border-faint">
+                <h4 class="text-[13.5px] font-semibold text-ink">${escapeHtml(meta.label)}</h4>
+                <p class="mt-2 text-[12.5px] leading-6 text-body">${escapeHtml(meta.description)}</p>
+              </a>`;
+  })
+  .join('\n')}
+            </div>
+          </div>`
+    )
+    .join('\n')}
+        </div>`;
+}
+
 /** Injects the shared site header/footer into every static HTML page. */
 function sitePartials(): Plugin {
   const read = (file: string) => readFileSync(resolve(root, 'src', 'partials', file), 'utf8');
@@ -56,7 +102,8 @@ function sitePartials(): Plugin {
         .replaceAll('__SITE_URL__', SITE_URL)
         .replace('</head>', `    ${read('theme-init.html')}  </head>`)
         .replace('<!--SITE_HEADER-->', read('site-header.html'))
-        .replace('<!--SITE_FOOTER-->', read('site-footer.html'));
+        .replace('<!--SITE_FOOTER-->', read('site-footer.html'))
+        .replace('<!--TEMPLATE_LIBRARY-->', templateLibraryHtml());
     },
     configureServer(server) {
       // Serve /about/ from /about/index.html during development (MPA mode).

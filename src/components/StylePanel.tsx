@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
-import { Palette, Sparkles } from 'lucide-react';
-import { PALETTES, SHOW_COUNT_FIELDS, TEMPLATES } from '../lib/presets';
+import { PALETTES, SHOW_COUNT_FIELDS } from '../lib/presets';
 import type { Config, MotionStyle, ShadowIntensity, FontStyle } from '../types';
 import {
   ColorField,
@@ -37,7 +36,6 @@ export function StylePanel({
   config: Config;
   patch: (patch: Partial<Config>) => void;
 }) {
-  const meta = TEMPLATES[config.template];
   const isSubscribe = config.template.startsWith('subscribe');
   const showFont = isSubscribe || config.template === 'kinetic' || config.template === 'counter';
   const showParticles = config.template === 'actions' || config.template === 'likeBurst';
@@ -220,14 +218,6 @@ export function StylePanel({
             />
           </div>
         )}
-
-        <div className="flex items-start gap-2 rounded-field border border-hairline bg-canvas p-2.5 text-[10px] leading-relaxed text-mute">
-          <Sparkles className="mt-0.5 h-3 w-3 shrink-0" />
-          <span>
-            Everything renders on canvas, so <strong className="font-medium text-body">{meta.short}</strong>{' '}
-            exports with identical motion at 60 fps.
-          </span>
-        </div>
       </div>
     </Panel>
   );

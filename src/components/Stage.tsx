@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { CSSProperties, DragEvent, RefObject } from 'react';
 import { Eye, Pause, Play, RotateCcw, Volume2, VolumeX } from 'lucide-react';
-import type { BgMode, Resolution, SoundPreset } from '../types';
+import type { BgMode, SoundPreset } from '../types';
 
 const BACKGROUNDS: Array<{ id: BgMode; label: string }> = [
   { id: 'transparent', label: 'Alpha' },
@@ -32,8 +32,6 @@ export function Stage({
   exporting,
   progress,
   progressLabel,
-  templateLabel,
-  resolution,
   onAvatarFile
 }: {
   canvasRef: RefObject<HTMLCanvasElement>;
@@ -50,8 +48,6 @@ export function Stage({
   exporting: boolean;
   progress: number;
   progressLabel: string;
-  templateLabel: string;
-  resolution: Resolution;
   onAvatarFile: (file: File) => void;
 }) {
   const [dragging, setDragging] = useState(false);
@@ -102,10 +98,6 @@ export function Stage({
               );
             })}
           </div>
-
-          <span className="ml-auto hidden font-mono text-[9px] uppercase tracking-[0.14em] text-faint sm:block">
-            {resolution === '1080p' ? '1920×1080' : '1280×720'} · 60 fps
-          </span>
         </div>
 
         {/* Canvas */}
@@ -123,7 +115,7 @@ export function Stage({
           <div
             className={`relative aspect-video w-full overflow-hidden rounded-[8px] border transition-colors ${
               dragging ? 'border-accent' : 'border-hairline'
-            } ${bgMode === 'transparent' ? 'checker' : 'bg-zinc-950'}`}
+            } ${bgMode === 'transparent' ? 'checker' : 'bg-[#09090b]'}`}
           >
             <canvas
               ref={canvasRef}
@@ -132,18 +124,6 @@ export function Stage({
               className="block h-full w-full"
               aria-label="Live motion graphic preview"
             />
-
-            <div className="pointer-events-none absolute left-2.5 top-2.5 flex items-center gap-1.5">
-              <span className="rounded-[4px] border border-hairline bg-canvas/90 px-1.5 py-0.5 font-mono text-[8.5px] font-medium uppercase tracking-[0.12em] text-ink backdrop-blur">
-                {templateLabel}
-              </span>
-              <span className="hidden rounded-[4px] border border-hairline bg-canvas/90 px-1.5 py-0.5 font-mono text-[8.5px] font-medium uppercase tracking-[0.12em] text-mute backdrop-blur sm:inline-block">
-                {resolution === '1080p' ? '1920×1080' : '1280×720'}
-              </span>
-            </div>
-            <span className="pointer-events-none absolute right-2.5 top-2.5 rounded-[4px] border border-hairline bg-canvas/90 px-1.5 py-0.5 font-mono text-[8.5px] font-medium uppercase tracking-[0.12em] text-mute backdrop-blur">
-              60 fps
-            </span>
 
             {dragging && (
               <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-canvas/70 backdrop-blur-sm">
@@ -239,11 +219,6 @@ export function Stage({
               style={{ '--fill': `${pct}%` } as CSSProperties}
               aria-label="Timeline scrubber"
             />
-            <div className="mt-1 flex justify-between font-mono text-[8.5px] uppercase tracking-[0.14em] text-faint">
-              <span>0.0s · in</span>
-              <span className="text-mute">peak</span>
-              <span>out · {duration.toFixed(1)}s</span>
-            </div>
           </div>
         </div>
       </div>

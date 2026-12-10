@@ -68,28 +68,28 @@ export const TEMPLATE_ORDER: TemplateId[] = [
 export const TEMPLATES: Record<TemplateId, TemplateMeta> = {
   'subscribe-youtube': {
     id: 'subscribe-youtube',
-    label: 'YouTube Subscribe',
+    label: 'YouTube Subscribe Button',
     short: 'YouTube',
-    group: 'Subscribe Cards',
-    description: 'Dark subscribe card with click ripple, bell and cursor.',
+    group: 'Subscribe & follow',
+    description: 'A subscribe card with avatar, handle, subscriber count, a click ripple and a ringing bell.',
     icon: 'youtube',
     gradient: 'from-red-500 to-orange-500'
   },
   'subscribe-instagram': {
     id: 'subscribe-instagram',
-    label: 'Instagram Follow',
+    label: 'Instagram Follow Card',
     short: 'Instagram',
-    group: 'Subscribe Cards',
-    description: 'Light editorial card with a rotating IG story ring.',
+    group: 'Subscribe & follow',
+    description: 'An editorial follow card with a rotating story ring and a Follow to Following interaction.',
     icon: 'instagram',
     gradient: 'from-amber-400 via-pink-500 to-purple-600'
   },
   'subscribe-combo': {
     id: 'subscribe-combo',
-    label: 'Dual Combo Badge',
+    label: 'Dual Subscribe Badge',
     short: 'Combo',
-    group: 'Subscribe Cards',
-    description: 'Verified creator card for YouTube + Instagram together.',
+    group: 'Subscribe & follow',
+    description: 'A verified creator badge that combines YouTube and Instagram calls to action.',
     icon: 'layers',
     gradient: 'from-rose-500 to-fuchsia-600'
   },
@@ -98,16 +98,16 @@ export const TEMPLATES: Record<TemplateId, TemplateMeta> = {
     label: 'Social Action Bar',
     short: 'Actions',
     group: 'Engagement',
-    description: 'Staggered like, comment, share and save icons with a tap.',
+    description: 'A staggered like, comment, share and save bar with a heart tap and floating +1.',
     icon: 'heart',
     gradient: 'from-rose-500 to-violet-500'
   },
   likeBurst: {
     id: 'likeBurst',
-    label: 'Like Explosion',
+    label: 'Like Burst',
     short: 'Like Burst',
     group: 'Engagement',
-    description: 'Heart pop with particle confetti and a counter.',
+    description: 'A glossy heart with shockwave rings, confetti particles and a live like counter.',
     icon: 'zap',
     gradient: 'from-pink-500 to-orange-400'
   },
@@ -116,7 +116,7 @@ export const TEMPLATES: Record<TemplateId, TemplateMeta> = {
     label: 'Follower Counter',
     short: 'Counter',
     group: 'Engagement',
-    description: 'Odometer count-up, growth sparkline and avatar cluster.',
+    description: 'An odometer count-up with a growth sparkline and avatar cluster for milestones.',
     icon: 'trending',
     gradient: 'from-emerald-500 to-cyan-500'
   },
@@ -124,8 +124,8 @@ export const TEMPLATES: Record<TemplateId, TemplateMeta> = {
     id: 'notification',
     label: 'Notification Toast',
     short: 'Notification',
-    group: 'Conversation',
-    description: 'Drop-in alert toast with ring bell and follow-back tap.',
+    group: 'Messages',
+    description: 'A drop-in alert with a ringing bell, unread dot and follow-back button.',
     icon: 'bell',
     gradient: 'from-violet-500 to-fuchsia-500'
   },
@@ -133,8 +133,8 @@ export const TEMPLATES: Record<TemplateId, TemplateMeta> = {
     id: 'comment',
     label: 'Comment Thread',
     short: 'Comment',
-    group: 'Conversation',
-    description: 'Typing indicator, message reveal, heart reaction and reply.',
+    group: 'Messages',
+    description: 'A typing indicator, message reveal, heart reaction and reply bubble.',
     icon: 'message',
     gradient: 'from-indigo-500 to-blue-500'
   },
@@ -142,26 +142,26 @@ export const TEMPLATES: Record<TemplateId, TemplateMeta> = {
     id: 'kinetic',
     label: 'Kinetic Headline',
     short: 'Kinetic',
-    group: 'Typography & Extras',
-    description: 'Per-letter reveal with accent underline and marquee strip.',
+    group: 'Titles & audio',
+    description: 'A per-letter headline reveal with an accent underline and scrolling marquee.',
     icon: 'type',
     gradient: 'from-orange-500 to-pink-500'
   },
   lowerThird: {
     id: 'lowerThird',
-    label: 'Creator Lower Third',
+    label: 'Lower Third',
     short: 'Lower Third',
-    group: 'Typography & Extras',
-    description: 'Broadcast-style gradient wipe bar for interviews and vlogs.',
+    group: 'Titles & audio',
+    description: 'A gradient lower third with name, role and tag for interviews and vlogs.',
     icon: 'captions',
     gradient: 'from-indigo-500 to-violet-500'
   },
   vinyl: {
     id: 'vinyl',
-    label: 'Now Playing',
+    label: 'Now Playing Badge',
     short: 'Now Playing',
-    group: 'Typography & Extras',
-    description: 'Spinning vinyl, tonearm, floating notes and an equaliser.',
+    group: 'Titles & audio',
+    description: 'A spinning vinyl, tonearm, floating notes and live equaliser for audio clips.',
     icon: 'music',
     gradient: 'from-cyan-400 to-fuchsia-500'
   }

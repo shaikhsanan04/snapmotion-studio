@@ -7,7 +7,7 @@ import {
   Trash2,
   Upload
 } from 'lucide-react';
-import { TEMPLATE_FIELDS, TEMPLATE_TOGGLES, TEMPLATES } from '../lib/presets';
+import { TEMPLATE_FIELDS, TEMPLATE_TOGGLES } from '../lib/presets';
 import type { Config } from '../types';
 import { GhostButton, Panel, RangeField, TextInput, ToggleRow } from './ui';
 
@@ -28,7 +28,6 @@ export function ContentPanel({
 }) {
   const fields = TEMPLATE_FIELDS[config.template];
   const toggles = TEMPLATE_TOGGLES[config.template];
-  const meta = TEMPLATES[config.template];
 
   return (
     <Panel
@@ -70,8 +69,8 @@ export function ContentPanel({
                   style={{ transform: `scale(${config.avatarZoom})` }}
                 />
               ) : (
-                <span className="flex h-full w-full items-center justify-center font-mono text-[8px] uppercase tracking-[0.1em] text-mute">
-                  Auto
+                <span className="flex h-full w-full items-center justify-center text-faint">
+                  <ImageIcon className="h-3.5 w-3.5" aria-hidden="true" />
                 </span>
               )}
             </div>
@@ -182,10 +181,6 @@ export function ContentPanel({
             />
           )}
         </div>
-
-        <p className="px-1 text-[10px] leading-relaxed text-mute">
-          <span className="font-medium text-body">{meta.short}:</span> {meta.description}
-        </p>
       </div>
     </Panel>
   );

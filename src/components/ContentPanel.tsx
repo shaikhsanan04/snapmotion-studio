@@ -1,4 +1,12 @@
-import { Bell, BadgeCheck, Image as ImageIcon, MousePointer2, RefreshCw, Sliders, Trash2, Upload } from 'lucide-react';
+import {
+  BadgeCheck,
+  Bell,
+  Image as ImageIcon,
+  MousePointer2,
+  RefreshCw,
+  Trash2,
+  Upload
+} from 'lucide-react';
 import { TEMPLATE_FIELDS, TEMPLATE_TOGGLES, TEMPLATES } from '../lib/presets';
 import type { Config } from '../types';
 import { GhostButton, Panel, RangeField, TextInput, ToggleRow } from './ui';
@@ -25,7 +33,6 @@ export function ContentPanel({
   return (
     <Panel
       title="Content"
-      icon={<Sliders className="h-3.5 w-3.5" />}
       action={
         <GhostButton onClick={onReset} title="Restore this template's default copy and style">
           <RefreshCw className="h-3 w-3" />
@@ -33,28 +40,28 @@ export function ContentPanel({
         </GhostButton>
       }
     >
-      <div className="space-y-3.5">
+      <div className="space-y-3">
         {/* Avatar */}
-        <div className="rounded-xl border border-zinc-200/80 bg-zinc-50/60 p-3 dark:border-zinc-800 dark:bg-zinc-950/40">
-          <div className="mb-2 flex items-center justify-between">
-            <span className="flex items-center gap-1.5 text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">
-              <ImageIcon className="h-3.5 w-3.5 text-indigo-500" />
+        <div className="rounded-field border border-hairline bg-canvas p-3">
+          <div className="mb-2.5 flex items-center justify-between">
+            <span className="flex items-center gap-1.5 font-mono text-[9px] font-medium uppercase tracking-[0.16em] text-mute">
+              <ImageIcon className="h-3 w-3" />
               Profile picture
             </span>
             {avatarUrl && (
               <button
                 type="button"
                 onClick={onRemoveAvatar}
-                className="flex items-center gap-1 text-[10px] font-semibold text-zinc-400 transition-colors hover:text-rose-500"
+                className="flex items-center gap-1 text-[10px] font-medium text-mute transition-colors hover:text-ink"
               >
-                <Trash2 className="h-3 w-3" />
+                <Trash2 className="h-2.5 w-2.5" />
                 Remove
               </button>
             )}
           </div>
 
           <div className="flex items-center gap-3">
-            <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-full border-2 border-indigo-500/40 bg-gradient-to-br from-indigo-500/30 to-fuchsia-500/30">
+            <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-full border border-hairline bg-hairline-soft">
               {avatarUrl ? (
                 <img
                   src={avatarUrl}
@@ -63,15 +70,15 @@ export function ContentPanel({
                   style={{ transform: `scale(${config.avatarZoom})` }}
                 />
               ) : (
-                <span className="flex h-full w-full items-center justify-center text-[9px] font-bold uppercase tracking-wider text-zinc-400">
+                <span className="flex h-full w-full items-center justify-center font-mono text-[8px] uppercase tracking-[0.1em] text-mute">
                   Auto
                 </span>
               )}
             </div>
 
             <div className="min-w-0 flex-1">
-              <label className="flex cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-2 text-[11px] font-bold text-white shadow-sm shadow-indigo-600/25 transition-colors hover:bg-indigo-500">
-                <Upload className="h-3.5 w-3.5" />
+              <label className="inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-pill bg-ink px-3 text-[11px] font-medium text-canvas transition-opacity hover:opacity-85">
+                <Upload className="h-3 w-3" />
                 {avatarUrl ? 'Replace image' : 'Upload image'}
                 <input
                   type="file"
@@ -84,8 +91,10 @@ export function ContentPanel({
                   }}
                 />
               </label>
-              <p className="mt-1.5 text-[10px] leading-snug text-zinc-400 dark:text-zinc-500">
-                {avatarUrl ? 'Cropped to a circle in every template.' : 'A gradient avatar is generated when empty.'}
+              <p className="mt-1.5 text-[10px] leading-snug text-mute">
+                {avatarUrl
+                  ? 'Cropped to a circle in every template.'
+                  : 'A gradient avatar is generated when empty.'}
               </p>
             </div>
           </div>
@@ -119,7 +128,7 @@ export function ContentPanel({
         </div>
 
         {/* Toggles */}
-        <div className="space-y-3 rounded-xl border border-zinc-200/80 bg-zinc-50/60 p-3 dark:border-zinc-800 dark:bg-zinc-950/40">
+        <div className="space-y-1 rounded-field border border-hairline bg-canvas p-3">
           <ToggleRow
             label="Show @handle"
             description={
@@ -140,7 +149,7 @@ export function ContentPanel({
             <ToggleRow
               label={
                 <span className="flex items-center gap-1.5">
-                  <BadgeCheck className="h-3.5 w-3.5 text-blue-500" />
+                  <BadgeCheck className="h-3 w-3 text-accent" />
                   Verified badge
                 </span>
               }
@@ -152,7 +161,7 @@ export function ContentPanel({
             <ToggleRow
               label={
                 <span className="flex items-center gap-1.5">
-                  <Bell className="h-3.5 w-3.5 text-amber-500" />
+                  <Bell className="h-3 w-3 text-body" />
                   Notification bell
                 </span>
               }
@@ -164,7 +173,7 @@ export function ContentPanel({
             <ToggleRow
               label={
                 <span className="flex items-center gap-1.5">
-                  <MousePointer2 className="h-3.5 w-3.5 text-indigo-500" />
+                  <MousePointer2 className="h-3 w-3 text-body" />
                   Animated cursor
                 </span>
               }
@@ -174,9 +183,8 @@ export function ContentPanel({
           )}
         </div>
 
-        <p className="px-0.5 text-[10px] leading-relaxed text-zinc-400 dark:text-zinc-600">
-          <span className="font-semibold text-zinc-500 dark:text-zinc-400">{meta.short}:</span>{' '}
-          {meta.description}
+        <p className="px-1 text-[10px] leading-relaxed text-mute">
+          <span className="font-medium text-body">{meta.short}:</span> {meta.description}
         </p>
       </div>
     </Panel>

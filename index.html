@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#09090b" />
+    <meta name="theme-color" content="#fafafa" />
     <title>SnapMotion Studio — Free Social Media Motion Graphics Maker</title>
     <meta
       name="description"
@@ -23,7 +23,7 @@
     <meta property="og:image" content="__SITE_URL__/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="SnapMotion Studio motion graphics examples on a dark background" />
+    <meta property="og:image:alt" content="SnapMotion Studio motion graphics maker — a subscribe button template on a transparent canvas" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="SnapMotion Studio — Free Social Media Motion Graphics Maker" />
     <meta
@@ -36,7 +36,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Playfair+Display:ital,wght@1,600;1,700&family=Archivo+Black&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800;900&family=Playfair+Display:ital,wght@1,600;1,700&family=Archivo+Black&display=swap"
       rel="stylesheet"
     />
 
@@ -154,209 +154,233 @@
       }
     </script>
   </head>
-  <body class="bg-zinc-950">
-    <div id="root"></div>
-
-    <h1 class="sr-only">
-      SnapMotion Studio — free social media motion graphics maker with transparent video export
-    </h1>
+  <body class="bg-canvas text-ink antialiased">
+    <!--SITE_HEADER-->
 
     <!-- ====================================================================
-         Crawlable landing content. Lives outside the React root so it is
-         present in the HTML source and never blocked by client rendering.
+         Crawlable hero. Lives outside the React root so the promise, the
+         template list and the FAQ are present in the HTML source.
     ===================================================================== -->
-    <section id="learn-more" aria-labelledby="learn-title" class="border-t border-zinc-200 bg-zinc-50 text-zinc-900 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100">
-      <div class="mx-auto max-w-6xl px-4 py-16 sm:py-20">
-        <div class="grid gap-10 lg:grid-cols-[1.2fr_0.8fr] lg:items-center">
-          <div>
-            <p class="text-[10px] font-bold uppercase tracking-[0.22em] text-indigo-600 dark:text-indigo-400">
-              Free · No sign-up · No watermark
-            </p>
-            <h2 id="learn-title" class="mt-3 text-3xl font-black leading-tight tracking-tight sm:text-4xl">
-              A social media motion graphics maker that runs in your browser
-            </h2>
-            <p class="mt-4 max-w-2xl text-[14px] leading-7 text-zinc-600 dark:text-zinc-400">
-              SnapMotion Studio helps creators, editors and social media managers add professional motion
-              graphics to short-form video without opening After Effects. Build an animated YouTube subscribe
-              button, an Instagram follow card, a like burst, a follower counter, a notification toast, a lower
-              third or a kinetic headline — then export it as a transparent overlay.
-            </p>
-            <p class="mt-3 max-w-2xl text-[14px] leading-7 text-zinc-600 dark:text-zinc-400">
-              Everything renders on your device. There is no login, no upload and no watermark: choose a
-              template, type your text, pick your colours and download a 60 fps video with a real alpha
-              channel for CapCut, Premiere Pro, DaVinci Resolve, Final Cut Pro or OBS.
-            </p>
-            <div class="mt-6 flex flex-wrap gap-2.5">
-              <a href="#studio" class="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2.5 text-[12px] font-bold text-white shadow-lg shadow-indigo-600/20 transition-transform hover:scale-[1.02]">
-                Open the studio
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-              </a>
-              <a href="#templates" class="inline-flex items-center gap-1.5 rounded-xl border border-zinc-300 bg-white px-4 py-2.5 text-[12px] font-bold text-zinc-700 transition-colors hover:border-indigo-400 hover:text-indigo-600 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:text-white">
-                Browse the templates
-              </a>
-            </div>
-          </div>
+    <section id="learn-more" aria-labelledby="learn-title" class="relative overflow-hidden border-b border-hairline">
+      <div class="mesh mesh-mask pointer-events-none absolute inset-x-0 top-0 h-[460px] opacity-60" aria-hidden="true"></div>
+      <div class="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent via-canvas/50 to-canvas" aria-hidden="true"></div>
 
-          <dl class="grid grid-cols-2 gap-2.5">
-            <div class="rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900/60">
-              <dt class="text-[9.5px] font-bold uppercase tracking-[0.16em] text-zinc-400 dark:text-zinc-400">Library</dt>
-              <dd class="mt-1 text-[13px] font-bold text-zinc-800 dark:text-zinc-100">Growing template set</dd>
-            </div>
-            <div class="rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900/60">
-              <dt class="text-[9.5px] font-bold uppercase tracking-[0.16em] text-zinc-400 dark:text-zinc-400">Frame rate</dt>
-              <dd class="mt-1 text-[13px] font-bold text-zinc-800 dark:text-zinc-100">60 fps motion</dd>
-            </div>
-            <div class="rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900/60">
-              <dt class="text-[9.5px] font-bold uppercase tracking-[0.16em] text-zinc-400 dark:text-zinc-400">Exports</dt>
-              <dd class="mt-1 text-[13px] font-bold text-zinc-800 dark:text-zinc-100">WebM · MP4 · PNG</dd>
-            </div>
-            <div class="rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900/60">
-              <dt class="text-[9.5px] font-bold uppercase tracking-[0.16em] text-zinc-400 dark:text-zinc-400">Uploads</dt>
-              <dd class="mt-1 text-[13px] font-bold text-zinc-800 dark:text-zinc-100">None — local only</dd>
-            </div>
-          </dl>
+      <div class="relative mx-auto max-w-6xl px-4 pb-14 pt-16 sm:pt-24">
+        <p class="flex items-center gap-2 font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-body">
+          <span class="h-1.5 w-1.5 bg-ink" aria-hidden="true"></span>
+          Free · no sign-up · rendered locally
+        </p>
+
+        <h1
+          id="learn-title"
+          class="mt-5 max-w-4xl text-[38px] font-semibold leading-[1.03] tracking-[-0.045em] text-ink sm:text-[58px] lg:text-[72px]"
+        >
+          Motion graphics for social video, made in your browser.
+        </h1>
+
+        <p class="mt-5 max-w-2xl text-[15px] leading-7 text-body">
+          SnapMotion Studio turns a template into a finished animated overlay in minutes. Build an
+          animated YouTube subscribe button, an Instagram follow card, a like burst, a follower counter,
+          a lower third or a kinetic headline — then export it with transparency at 60 fps.
+        </p>
+        <p class="mt-3 max-w-2xl text-[14px] leading-7 text-body">
+          No login, no upload and no watermark. Everything renders on your device and downloads straight
+          from the canvas, ready for CapCut, Premiere Pro, DaVinci Resolve, Final Cut Pro or OBS.
+        </p>
+
+        <div class="mt-7 flex flex-wrap items-center gap-2.5">
+          <a
+            href="#studio"
+            class="inline-flex h-11 items-center gap-2 rounded-pill bg-ink px-5 text-[13px] font-medium text-canvas transition-opacity hover:opacity-85"
+          >
+            Open the studio
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5" aria-hidden="true">
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
+          </a>
+          <a
+            href="#templates"
+            class="inline-flex h-11 items-center gap-2 rounded-pill border border-hairline bg-elevated px-5 text-[13px] font-medium text-ink transition-colors hover:border-faint"
+          >
+            Browse templates
+          </a>
         </div>
+
+        <dl class="mt-14 grid grid-cols-2 gap-y-6 border-y border-hairline py-6 sm:grid-cols-4 sm:gap-0 sm:divide-x sm:divide-hairline">
+          <div class="sm:px-5 sm:first:pl-0">
+            <dt class="font-mono text-[9px] font-medium uppercase tracking-[0.16em] text-mute">Library</dt>
+            <dd class="mt-1.5 text-[13px] font-medium text-ink">Social-first templates</dd>
+          </div>
+          <div class="sm:px-5">
+            <dt class="font-mono text-[9px] font-medium uppercase tracking-[0.16em] text-mute">Frame rate</dt>
+            <dd class="mt-1.5 text-[13px] font-medium text-ink">60 fps motion</dd>
+          </div>
+          <div class="sm:px-5">
+            <dt class="font-mono text-[9px] font-medium uppercase tracking-[0.16em] text-mute">Exports</dt>
+            <dd class="mt-1.5 text-[13px] font-medium text-ink">WebM · MP4 · PNG</dd>
+          </div>
+          <div class="sm:px-5">
+            <dt class="font-mono text-[9px] font-medium uppercase tracking-[0.16em] text-mute">Uploads</dt>
+            <dd class="mt-1.5 text-[13px] font-medium text-ink">None — local only</dd>
+          </div>
+        </dl>
       </div>
     </section>
 
+    <!-- Studio -->
+    <div id="root"></div>
+
     <!-- Templates -->
-    <section id="templates" aria-labelledby="templates-title" class="border-t border-zinc-200 bg-white text-zinc-900 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100">
+    <section id="templates" aria-labelledby="templates-title" class="border-t border-hairline bg-canvas">
       <div class="mx-auto max-w-6xl px-4 py-16 sm:py-20">
-        <div class="max-w-3xl">
-          <h2 id="templates-title" class="text-2xl font-black tracking-tight sm:text-3xl">What you can create</h2>
-          <p class="mt-3 text-[14px] leading-7 text-zinc-600 dark:text-zinc-400">
-            Each graphic is fully editable, animated and ready for export. Open any template in the studio,
-            replace the sample text with your own and you are done.
-          </p>
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div class="max-w-2xl">
+            <p class="font-mono text-[10px] font-medium uppercase tracking-[0.2em] text-mute">01 — Library</p>
+            <h2 id="templates-title" class="mt-3 text-[28px] font-semibold leading-tight tracking-[-0.03em] text-ink sm:text-[34px]">
+              What you can create
+            </h2>
+            <p class="mt-3 text-[14px] leading-7 text-body">
+              Each graphic is fully editable, animated and ready for export. Open any template in the
+              studio, replace the sample text with your own and you are done.
+            </p>
+          </div>
+          <a href="#studio" class="inline-flex shrink-0 items-center gap-1 text-[12px] font-medium text-body transition-colors hover:text-ink">
+            Open the studio
+            <span aria-hidden="true">→</span>
+          </a>
         </div>
 
-        <div class="mt-8 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
-          <article class="group rounded-2xl border border-zinc-200 bg-zinc-50/60 p-5 transition-colors hover:border-indigo-400/60 dark:border-zinc-800 dark:bg-zinc-900/50">
-            <h3 class="text-[13.5px] font-bold text-zinc-900 dark:text-zinc-100">YouTube subscribe button animation</h3>
-            <p class="mt-2 text-[12.5px] leading-6 text-zinc-600 dark:text-zinc-400">A subscribe card with your avatar, handle and subscriber count, an animated cursor click and a ringing notification bell.</p>
-            <a href="/?template=subscribe-youtube" class="mt-3 inline-flex items-center gap-1 text-[11px] font-bold text-indigo-600 hover:underline dark:text-indigo-300">Open template <span aria-hidden="true">→</span></a>
+        <div class="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <article class="group flex flex-col rounded-card border border-hairline bg-elevated p-5 transition-colors hover:border-faint">
+            <h3 class="text-[13.5px] font-semibold text-ink">YouTube subscribe button animation</h3>
+            <p class="mt-2 flex-1 text-[12.5px] leading-6 text-body">A subscribe card with your avatar, handle and subscriber count, an animated cursor click and a ringing notification bell.</p>
+            <a href="/?template=subscribe-youtube" class="mt-4 inline-flex items-center gap-1 text-[11.5px] font-medium text-ink">Open template <span class="transition-transform group-hover:translate-x-0.5" aria-hidden="true">→</span></a>
           </article>
 
-          <article class="rounded-2xl border border-zinc-200 bg-zinc-50/60 p-5 transition-colors hover:border-indigo-400/60 dark:border-zinc-800 dark:bg-zinc-900/50">
-            <h3 class="text-[13.5px] font-bold text-zinc-900 dark:text-zinc-100">Instagram follow animation</h3>
-            <p class="mt-2 text-[12.5px] leading-6 text-zinc-600 dark:text-zinc-400">An editorial-style follow card with a rotating story ring and a smooth Follow → Following interaction.</p>
-            <a href="/?template=subscribe-instagram" class="mt-3 inline-flex items-center gap-1 text-[11px] font-bold text-indigo-600 hover:underline dark:text-indigo-300">Open template <span aria-hidden="true">→</span></a>
+          <article class="group flex flex-col rounded-card border border-hairline bg-elevated p-5 transition-colors hover:border-faint">
+            <h3 class="text-[13.5px] font-semibold text-ink">Instagram follow animation</h3>
+            <p class="mt-2 flex-1 text-[12.5px] leading-6 text-body">An editorial-style follow card with a rotating story ring and a smooth Follow → Following interaction.</p>
+            <a href="/?template=subscribe-instagram" class="mt-4 inline-flex items-center gap-1 text-[11.5px] font-medium text-ink">Open template <span class="transition-transform group-hover:translate-x-0.5" aria-hidden="true">→</span></a>
           </article>
 
-          <article class="rounded-2xl border border-zinc-200 bg-zinc-50/60 p-5 transition-colors hover:border-indigo-400/60 dark:border-zinc-800 dark:bg-zinc-900/50">
-            <h3 class="text-[13.5px] font-bold text-zinc-900 dark:text-zinc-100">Dual subscribe + follow badge</h3>
-            <p class="mt-2 text-[12.5px] leading-6 text-zinc-600 dark:text-zinc-400">A verified creator badge that combines YouTube and Instagram calls to action in one overlay.</p>
-            <a href="/?template=subscribe-combo" class="mt-3 inline-flex items-center gap-1 text-[11px] font-bold text-indigo-600 hover:underline dark:text-indigo-300">Open template <span aria-hidden="true">→</span></a>
+          <article class="group flex flex-col rounded-card border border-hairline bg-elevated p-5 transition-colors hover:border-faint">
+            <h3 class="text-[13.5px] font-semibold text-ink">Dual subscribe + follow badge</h3>
+            <p class="mt-2 flex-1 text-[12.5px] leading-6 text-body">A verified creator badge that combines YouTube and Instagram calls to action in one overlay.</p>
+            <a href="/?template=subscribe-combo" class="mt-4 inline-flex items-center gap-1 text-[11.5px] font-medium text-ink">Open template <span class="transition-transform group-hover:translate-x-0.5" aria-hidden="true">→</span></a>
           </article>
 
-          <article class="rounded-2xl border border-zinc-200 bg-zinc-50/60 p-5 transition-colors hover:border-indigo-400/60 dark:border-zinc-800 dark:bg-zinc-900/50">
-            <h3 class="text-[13.5px] font-bold text-zinc-900 dark:text-zinc-100">Like, comment, share and save bar</h3>
-            <p class="mt-2 text-[12.5px] leading-6 text-zinc-600 dark:text-zinc-400">A staggered social action bar with a heart tap, ripple and floating +1 — made for engagement edits.</p>
-            <a href="/?template=actions" class="mt-3 inline-flex items-center gap-1 text-[11px] font-bold text-indigo-600 hover:underline dark:text-indigo-300">Open template <span aria-hidden="true">→</span></a>
+          <article class="group flex flex-col rounded-card border border-hairline bg-elevated p-5 transition-colors hover:border-faint">
+            <h3 class="text-[13.5px] font-semibold text-ink">Like, comment, share and save bar</h3>
+            <p class="mt-2 flex-1 text-[12.5px] leading-6 text-body">A staggered social action bar with a heart tap, ripple and floating +1 — made for engagement edits.</p>
+            <a href="/?template=actions" class="mt-4 inline-flex items-center gap-1 text-[11.5px] font-medium text-ink">Open template <span class="transition-transform group-hover:translate-x-0.5" aria-hidden="true">→</span></a>
           </article>
 
-          <article class="rounded-2xl border border-zinc-200 bg-zinc-50/60 p-5 transition-colors hover:border-indigo-400/60 dark:border-zinc-800 dark:bg-zinc-900/50">
-            <h3 class="text-[13.5px] font-bold text-zinc-900 dark:text-zinc-100">Like burst animation</h3>
-            <p class="mt-2 text-[12.5px] leading-6 text-zinc-600 dark:text-zinc-400">A glossy heart with shockwave rings, deterministic confetti particles and a live like counter.</p>
-            <a href="/?template=likeBurst" class="mt-3 inline-flex items-center gap-1 text-[11px] font-bold text-indigo-600 hover:underline dark:text-indigo-300">Open template <span aria-hidden="true">→</span></a>
+          <article class="group flex flex-col rounded-card border border-hairline bg-elevated p-5 transition-colors hover:border-faint">
+            <h3 class="text-[13.5px] font-semibold text-ink">Like burst animation</h3>
+            <p class="mt-2 flex-1 text-[12.5px] leading-6 text-body">A glossy heart with shockwave rings, deterministic confetti particles and a live like counter.</p>
+            <a href="/?template=likeBurst" class="mt-4 inline-flex items-center gap-1 text-[11.5px] font-medium text-ink">Open template <span class="transition-transform group-hover:translate-x-0.5" aria-hidden="true">→</span></a>
           </article>
 
-          <article class="rounded-2xl border border-zinc-200 bg-zinc-50/60 p-5 transition-colors hover:border-indigo-400/60 dark:border-zinc-800 dark:bg-zinc-900/50">
-            <h3 class="text-[13.5px] font-bold text-zinc-900 dark:text-zinc-100">Follower counter animation</h3>
-            <p class="mt-2 text-[12.5px] leading-6 text-zinc-600 dark:text-zinc-400">An odometer count-up with a growth sparkline and avatar cluster for milestones and launches.</p>
-            <a href="/?template=counter" class="mt-3 inline-flex items-center gap-1 text-[11px] font-bold text-indigo-600 hover:underline dark:text-indigo-300">Open template <span aria-hidden="true">→</span></a>
+          <article class="group flex flex-col rounded-card border border-hairline bg-elevated p-5 transition-colors hover:border-faint">
+            <h3 class="text-[13.5px] font-semibold text-ink">Follower counter animation</h3>
+            <p class="mt-2 flex-1 text-[12.5px] leading-6 text-body">An odometer count-up with a growth sparkline and avatar cluster for milestones and launches.</p>
+            <a href="/?template=counter" class="mt-4 inline-flex items-center gap-1 text-[11.5px] font-medium text-ink">Open template <span class="transition-transform group-hover:translate-x-0.5" aria-hidden="true">→</span></a>
           </article>
 
-          <article class="rounded-2xl border border-zinc-200 bg-zinc-50/60 p-5 transition-colors hover:border-indigo-400/60 dark:border-zinc-800 dark:bg-zinc-900/50">
-            <h3 class="text-[13.5px] font-bold text-zinc-900 dark:text-zinc-100">Notification toast animation</h3>
-            <p class="mt-2 text-[12.5px] leading-6 text-zinc-600 dark:text-zinc-400">A drop-in alert with a ringing bell, unread dot and follow-back button that clicks itself.</p>
-            <a href="/?template=notification" class="mt-3 inline-flex items-center gap-1 text-[11px] font-bold text-indigo-600 hover:underline dark:text-indigo-300">Open template <span aria-hidden="true">→</span></a>
+          <article class="group flex flex-col rounded-card border border-hairline bg-elevated p-5 transition-colors hover:border-faint">
+            <h3 class="text-[13.5px] font-semibold text-ink">Notification toast animation</h3>
+            <p class="mt-2 flex-1 text-[12.5px] leading-6 text-body">A drop-in alert with a ringing bell, unread dot and follow-back button that clicks itself.</p>
+            <a href="/?template=notification" class="mt-4 inline-flex items-center gap-1 text-[11.5px] font-medium text-ink">Open template <span class="transition-transform group-hover:translate-x-0.5" aria-hidden="true">→</span></a>
           </article>
 
-          <article class="rounded-2xl border border-zinc-200 bg-zinc-50/60 p-5 transition-colors hover:border-indigo-400/60 dark:border-zinc-800 dark:bg-zinc-900/50">
-            <h3 class="text-[13.5px] font-bold text-zinc-900 dark:text-zinc-100">Comment thread animation</h3>
-            <p class="mt-2 text-[12.5px] leading-6 text-zinc-600 dark:text-zinc-400">A typing indicator, message reveal, heart reaction and reply bubble for chat-style edits.</p>
-            <a href="/?template=comment" class="mt-3 inline-flex items-center gap-1 text-[11px] font-bold text-indigo-600 hover:underline dark:text-indigo-300">Open template <span aria-hidden="true">→</span></a>
+          <article class="group flex flex-col rounded-card border border-hairline bg-elevated p-5 transition-colors hover:border-faint">
+            <h3 class="text-[13.5px] font-semibold text-ink">Comment thread animation</h3>
+            <p class="mt-2 flex-1 text-[12.5px] leading-6 text-body">A typing indicator, message reveal, heart reaction and reply bubble for chat-style edits.</p>
+            <a href="/?template=comment" class="mt-4 inline-flex items-center gap-1 text-[11.5px] font-medium text-ink">Open template <span class="transition-transform group-hover:translate-x-0.5" aria-hidden="true">→</span></a>
           </article>
 
-          <article class="rounded-2xl border border-zinc-200 bg-zinc-50/60 p-5 transition-colors hover:border-indigo-400/60 dark:border-zinc-800 dark:bg-zinc-900/50">
-            <h3 class="text-[13.5px] font-bold text-zinc-900 dark:text-zinc-100">Kinetic typography headline</h3>
-            <p class="mt-2 text-[12.5px] leading-6 text-zinc-600 dark:text-zinc-400">A per-letter mask reveal with an accent underline and scrolling marquee for hooks and announcements.</p>
-            <a href="/?template=kinetic" class="mt-3 inline-flex items-center gap-1 text-[11px] font-bold text-indigo-600 hover:underline dark:text-indigo-300">Open template <span aria-hidden="true">→</span></a>
+          <article class="group flex flex-col rounded-card border border-hairline bg-elevated p-5 transition-colors hover:border-faint">
+            <h3 class="text-[13.5px] font-semibold text-ink">Kinetic typography headline</h3>
+            <p class="mt-2 flex-1 text-[12.5px] leading-6 text-body">A per-letter mask reveal with an accent underline and scrolling marquee for hooks and announcements.</p>
+            <a href="/?template=kinetic" class="mt-4 inline-flex items-center gap-1 text-[11.5px] font-medium text-ink">Open template <span class="transition-transform group-hover:translate-x-0.5" aria-hidden="true">→</span></a>
           </article>
 
-          <article class="rounded-2xl border border-zinc-200 bg-zinc-50/60 p-5 transition-colors hover:border-indigo-400/60 dark:border-zinc-800 dark:bg-zinc-900/50">
-            <h3 class="text-[13.5px] font-bold text-zinc-900 dark:text-zinc-100">Lower third generator</h3>
-            <p class="mt-2 text-[12.5px] leading-6 text-zinc-600 dark:text-zinc-400">A gradient lower third with name, role and tag for interviews, vlogs, tutorials and streams.</p>
-            <a href="/?template=lowerThird" class="mt-3 inline-flex items-center gap-1 text-[11px] font-bold text-indigo-600 hover:underline dark:text-indigo-300">Open template <span aria-hidden="true">→</span></a>
+          <article class="group flex flex-col rounded-card border border-hairline bg-elevated p-5 transition-colors hover:border-faint">
+            <h3 class="text-[13.5px] font-semibold text-ink">Lower third generator</h3>
+            <p class="mt-2 flex-1 text-[12.5px] leading-6 text-body">A gradient lower third with name, role and tag for interviews, vlogs, tutorials and streams.</p>
+            <a href="/?template=lowerThird" class="mt-4 inline-flex items-center gap-1 text-[11.5px] font-medium text-ink">Open template <span class="transition-transform group-hover:translate-x-0.5" aria-hidden="true">→</span></a>
           </article>
 
-          <article class="rounded-2xl border border-zinc-200 bg-zinc-50/60 p-5 transition-colors hover:border-indigo-400/60 dark:border-zinc-800 dark:bg-zinc-900/50">
-            <h3 class="text-[13.5px] font-bold text-zinc-900 dark:text-zinc-100">Now playing music badge</h3>
-            <p class="mt-2 text-[12.5px] leading-6 text-zinc-600 dark:text-zinc-400">A spinning vinyl, tonearm, floating notes and live equaliser for music, podcast and radio clips.</p>
-            <a href="/?template=vinyl" class="mt-3 inline-flex items-center gap-1 text-[11px] font-bold text-indigo-600 hover:underline dark:text-indigo-300">Open template <span aria-hidden="true">→</span></a>
+          <article class="group flex flex-col rounded-card border border-hairline bg-elevated p-5 transition-colors hover:border-faint">
+            <h3 class="text-[13.5px] font-semibold text-ink">Now playing music badge</h3>
+            <p class="mt-2 flex-1 text-[12.5px] leading-6 text-body">A spinning vinyl, tonearm, floating notes and live equaliser for music, podcast and radio clips.</p>
+            <a href="/?template=vinyl" class="mt-4 inline-flex items-center gap-1 text-[11.5px] font-medium text-ink">Open template <span class="transition-transform group-hover:translate-x-0.5" aria-hidden="true">→</span></a>
           </article>
 
-          <article class="rounded-2xl border border-dashed border-zinc-300 bg-transparent p-5 dark:border-zinc-700">
-            <h3 class="text-[13.5px] font-bold text-zinc-900 dark:text-zinc-100">More graphics, same workflow</h3>
-            <p class="mt-2 text-[12.5px] leading-6 text-zinc-600 dark:text-zinc-400">The template library keeps growing. Every new graphic uses the same editor, palettes and transparent export pipeline.</p>
-            <a href="#studio" class="mt-3 inline-flex items-center gap-1 text-[11px] font-bold text-indigo-600 hover:underline dark:text-indigo-300">Explore the studio <span aria-hidden="true">→</span></a>
+          <article class="flex flex-col rounded-card border border-dashed border-hairline bg-transparent p-5">
+            <h3 class="text-[13.5px] font-semibold text-ink">More graphics, same workflow</h3>
+            <p class="mt-2 flex-1 text-[12.5px] leading-6 text-body">The template library keeps growing. Every new graphic uses the same editor, palettes and transparent export pipeline.</p>
+            <a href="#studio" class="mt-4 inline-flex items-center gap-1 text-[11.5px] font-medium text-ink">Explore the studio <span aria-hidden="true">→</span></a>
           </article>
         </div>
       </div>
     </section>
 
     <!-- How it works -->
-    <section aria-labelledby="how-title" class="border-t border-zinc-200 bg-zinc-50 text-zinc-900 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100">
+    <section aria-labelledby="how-title" class="border-t border-hairline bg-canvas">
       <div class="mx-auto max-w-6xl px-4 py-16 sm:py-20">
-        <h2 id="how-title" class="text-2xl font-black tracking-tight sm:text-3xl">How it works</h2>
-        <ol class="mt-8 grid gap-4 md:grid-cols-3">
-          <li class="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900/50">
-            <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-[12px] font-black text-white">1</span>
-            <h3 class="mt-3 text-[13.5px] font-bold">Pick a template</h3>
-            <p class="mt-1.5 text-[12.5px] leading-6 text-zinc-600 dark:text-zinc-400">Open the studio and choose a graphic from the gallery. The preview starts playing immediately, so you can check the timing before editing.</p>
+        <p class="font-mono text-[10px] font-medium uppercase tracking-[0.2em] text-mute">02 — Workflow</p>
+        <h2 id="how-title" class="mt-3 text-[28px] font-semibold leading-tight tracking-[-0.03em] text-ink sm:text-[34px]">How it works</h2>
+        <ol class="mt-9 grid gap-px overflow-hidden rounded-card border border-hairline bg-hairline md:grid-cols-3">
+          <li class="bg-elevated p-5 sm:p-6">
+            <span class="font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-mute">01</span>
+            <h3 class="mt-4 text-[14px] font-semibold text-ink">Pick a template</h3>
+            <p class="mt-2 text-[12.5px] leading-6 text-body">Open the studio and choose a graphic from the gallery. The preview starts playing immediately, so you can check the timing before editing.</p>
           </li>
-          <li class="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900/50">
-            <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-[12px] font-black text-white">2</span>
-            <h3 class="mt-3 text-[13.5px] font-bold">Make it yours</h3>
-            <p class="mt-1.5 text-[12.5px] leading-6 text-zinc-600 dark:text-zinc-400">Type your name, handle, caption or counter target, upload a profile picture and choose colours, fonts, corner radius and speed.</p>
+          <li class="bg-elevated p-5 sm:p-6">
+            <span class="font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-mute">02</span>
+            <h3 class="mt-4 text-[14px] font-semibold text-ink">Make it yours</h3>
+            <p class="mt-2 text-[12.5px] leading-6 text-body">Type your name, handle, caption or counter target, upload a profile picture and choose colours, fonts, corner radius and speed.</p>
           </li>
-          <li class="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900/50">
-            <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-[12px] font-black text-white">3</span>
-            <h3 class="mt-3 text-[13.5px] font-bold">Export and edit</h3>
-            <p class="mt-1.5 text-[12.5px] leading-6 text-zinc-600 dark:text-zinc-400">Download a transparent WebM, an MP4 with a green or magenta chroma-key background, or a PNG poster frame. Drop it onto your timeline.</p>
+          <li class="bg-elevated p-5 sm:p-6">
+            <span class="font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-mute">03</span>
+            <h3 class="mt-4 text-[14px] font-semibold text-ink">Export and edit</h3>
+            <p class="mt-2 text-[12.5px] leading-6 text-body">Download a transparent WebM, an MP4 with a green or magenta chroma-key background, or a PNG poster frame. Drop it onto your timeline.</p>
           </li>
         </ol>
       </div>
     </section>
 
     <!-- Export -->
-    <section aria-labelledby="export-title" class="border-t border-zinc-200 bg-white text-zinc-900 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100">
+    <section aria-labelledby="export-title" class="border-t border-hairline bg-canvas">
       <div class="mx-auto max-w-6xl px-4 py-16 sm:py-20">
         <div class="grid gap-10 lg:grid-cols-[1fr_1fr] lg:items-start">
           <div>
-            <h2 id="export-title" class="text-2xl font-black tracking-tight sm:text-3xl">Transparent exports for every editor</h2>
-            <p class="mt-3 text-[14px] leading-7 text-zinc-600 dark:text-zinc-400">
+            <p class="font-mono text-[10px] font-medium uppercase tracking-[0.2em] text-mute">03 — Output</p>
+            <h2 id="export-title" class="mt-3 text-[28px] font-semibold leading-tight tracking-[-0.03em] text-ink sm:text-[34px]">
+              Transparent exports for every editor
+            </h2>
+            <p class="mt-4 text-[14px] leading-7 text-body">
               WebM keeps a real alpha channel, so the background stays clean over your footage in CapCut,
               Premiere Pro, DaVinci Resolve, Final Cut Pro, After Effects and OBS. If your editor prefers MP4,
               export with a green or magenta background and remove it with a keyer.
             </p>
-            <p class="mt-3 text-[14px] leading-7 text-zinc-600 dark:text-zinc-400">
+            <p class="mt-3 text-[14px] leading-7 text-body">
               Clips render at 60 fps in 720p or 1080p. There is no watermark, no attribution requirement and no
               upload step — the video is recorded straight from the canvas on your device.
             </p>
-            <div class="mt-5 flex flex-wrap gap-2">
-              <span class="rounded-full border border-zinc-200 bg-zinc-50 px-3 py-1 text-[10.5px] font-semibold text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300">Transparent WebM · alpha</span>
-              <span class="rounded-full border border-zinc-200 bg-zinc-50 px-3 py-1 text-[10.5px] font-semibold text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300">MP4 · chroma key</span>
-              <span class="rounded-full border border-zinc-200 bg-zinc-50 px-3 py-1 text-[10.5px] font-semibold text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300">PNG poster frame</span>
-              <span class="rounded-full border border-zinc-200 bg-zinc-50 px-3 py-1 text-[10.5px] font-semibold text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300">60 fps</span>
-              <span class="rounded-full border border-zinc-200 bg-zinc-50 px-3 py-1 text-[10.5px] font-semibold text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300">720p / 1080p</span>
+            <div class="mt-6 flex flex-wrap gap-1.5">
+              <span class="rounded-pill border border-hairline bg-elevated px-3 py-1 font-mono text-[9.5px] uppercase tracking-[0.1em] text-body">Transparent WebM</span>
+              <span class="rounded-pill border border-hairline bg-elevated px-3 py-1 font-mono text-[9.5px] uppercase tracking-[0.1em] text-body">MP4 chroma key</span>
+              <span class="rounded-pill border border-hairline bg-elevated px-3 py-1 font-mono text-[9.5px] uppercase tracking-[0.1em] text-body">PNG poster</span>
+              <span class="rounded-pill border border-hairline bg-elevated px-3 py-1 font-mono text-[9.5px] uppercase tracking-[0.1em] text-body">60 fps</span>
+              <span class="rounded-pill border border-hairline bg-elevated px-3 py-1 font-mono text-[9.5px] uppercase tracking-[0.1em] text-body">720p / 1080p</span>
             </div>
           </div>
 
-          <div class="rounded-2xl border border-zinc-200 bg-zinc-50/70 p-5 dark:border-zinc-800 dark:bg-zinc-900/50">
-            <h3 class="text-[12px] font-bold uppercase tracking-[0.16em] text-zinc-500 dark:text-zinc-400">Works with</h3>
-            <ul class="mt-3 grid grid-cols-2 gap-2 text-[12.5px] font-semibold text-zinc-700 dark:text-zinc-200">
+          <div class="rounded-card border border-hairline bg-elevated p-5 sm:p-6">
+            <h3 class="font-mono text-[9.5px] font-medium uppercase tracking-[0.16em] text-mute">Works with</h3>
+            <ul class="mt-4 grid grid-cols-2 gap-x-4 gap-y-2.5 text-[12.5px] font-medium text-ink">
               <li>CapCut</li>
               <li>Premiere Pro</li>
               <li>DaVinci Resolve</li>
@@ -366,115 +390,131 @@
               <li>Filmora</li>
               <li>Vegas Pro</li>
             </ul>
-            <p class="mt-4 text-[11.5px] leading-6 text-zinc-500 dark:text-zinc-400">
-              Tip: place the overlay above your footage, then scale and position it to taste. For 1080p
-              timelines, export at 1080p so the text stays sharp.
-            </p>
+            <div class="mt-5 border-t border-hairline pt-4">
+              <p class="text-[11.5px] leading-6 text-mute">
+                <span class="font-medium text-body">Tip:</span> place the overlay above your footage, then scale
+                and position it to taste. For 1080p timelines, export at 1080p so the text stays sharp.
+              </p>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
     <!-- Why -->
-    <section aria-labelledby="why-title" class="border-t border-zinc-200 bg-zinc-50 text-zinc-900 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100">
+    <section aria-labelledby="why-title" class="border-t border-hairline bg-canvas">
       <div class="mx-auto max-w-6xl px-4 py-16 sm:py-20">
-        <h2 id="why-title" class="text-2xl font-black tracking-tight sm:text-3xl">Why creators choose SnapMotion</h2>
-        <div class="mt-8 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
-          <div class="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900/50">
-            <h3 class="text-[13px] font-bold">Free, with no watermark</h3>
-            <p class="mt-2 text-[12.5px] leading-6 text-zinc-600 dark:text-zinc-400">Every export is clean and unbranded. No subscription, no credits and no paywall on transparency.</p>
+        <p class="font-mono text-[10px] font-medium uppercase tracking-[0.2em] text-mute">04 — Why SnapMotion</p>
+        <h2 id="why-title" class="mt-3 text-[28px] font-semibold leading-tight tracking-[-0.03em] text-ink sm:text-[34px]">
+          Why creators choose SnapMotion
+        </h2>
+        <div class="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div class="rounded-card border border-hairline bg-elevated p-5">
+            <h3 class="text-[13px] font-semibold text-ink">Free, with no watermark</h3>
+            <p class="mt-2 text-[12.5px] leading-6 text-body">Every export is clean and unbranded. No subscription, no credits and no paywall on transparency.</p>
           </div>
-          <div class="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900/50">
-            <h3 class="text-[13px] font-bold">Nothing leaves your browser</h3>
-            <p class="mt-2 text-[12.5px] leading-6 text-zinc-600 dark:text-zinc-400">Text and profile pictures are processed locally. No account, no upload queue and no rendering server.</p>
+          <div class="rounded-card border border-hairline bg-elevated p-5">
+            <h3 class="text-[13px] font-semibold text-ink">Nothing leaves your browser</h3>
+            <p class="mt-2 text-[12.5px] leading-6 text-body">Text and profile pictures are processed locally. No account, no upload queue and no rendering server.</p>
           </div>
-          <div class="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900/50">
-            <h3 class="text-[13px] font-bold">Real alpha, not a black box</h3>
-            <p class="mt-2 text-[12.5px] leading-6 text-zinc-600 dark:text-zinc-400">Transparent WebM exports keep a genuine alpha channel, so overlays blend into your edit instead of sitting on a rectangle.</p>
+          <div class="rounded-card border border-hairline bg-elevated p-5">
+            <h3 class="text-[13px] font-semibold text-ink">Real alpha, not a black box</h3>
+            <p class="mt-2 text-[12.5px] leading-6 text-body">Transparent WebM exports keep a genuine alpha channel, so overlays blend into your edit instead of sitting on a rectangle.</p>
           </div>
-          <div class="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900/50">
-            <h3 class="text-[13px] font-bold">60 fps motion</h3>
-            <p class="mt-2 text-[12.5px] leading-6 text-zinc-600 dark:text-zinc-400">Cursor glides, bell rings and counter roll-ups are rendered frame by frame at 60 fps for smooth slow-motion.</p>
+          <div class="rounded-card border border-hairline bg-elevated p-5">
+            <h3 class="text-[13px] font-semibold text-ink">60 fps motion</h3>
+            <p class="mt-2 text-[12.5px] leading-6 text-body">Cursor glides, bell rings and counter roll-ups are rendered frame by frame at 60 fps for smooth slow-motion.</p>
           </div>
-          <div class="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900/50">
-            <h3 class="text-[13px] font-bold">Sound cues while you design</h3>
-            <p class="mt-2 text-[12.5px] leading-6 text-zinc-600 dark:text-zinc-400">Built-in pop, click, bell and sparkle previews help you time the action. They are preview-only and stay out of the exported video.</p>
+          <div class="rounded-card border border-hairline bg-elevated p-5">
+            <h3 class="text-[13px] font-semibold text-ink">Sound cues while you design</h3>
+            <p class="mt-2 text-[12.5px] leading-6 text-body">Built-in pop, click, bell and sparkle previews help you time the action. They are preview-only and stay out of the exported video.</p>
           </div>
-          <div class="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900/50">
-            <h3 class="text-[13px] font-bold">Made for social formats</h3>
-            <p class="mt-2 text-[12.5px] leading-6 text-zinc-600 dark:text-zinc-400">YouTube, Shorts, Instagram Reels, TikTok, podcasts, livestreams and client work all use the same clean overlay workflow.</p>
+          <div class="rounded-card border border-hairline bg-elevated p-5">
+            <h3 class="text-[13px] font-semibold text-ink">Made for social formats</h3>
+            <p class="mt-2 text-[12.5px] leading-6 text-body">YouTube, Shorts, Instagram Reels, TikTok, podcasts, livestreams and client work all use the same clean overlay workflow.</p>
           </div>
         </div>
       </div>
     </section>
 
     <!-- FAQ -->
-    <section aria-labelledby="faq-title" class="border-t border-zinc-200 bg-white text-zinc-900 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100">
+    <section aria-labelledby="faq-title" class="border-t border-hairline bg-canvas">
       <div class="mx-auto max-w-3xl px-4 py-16 sm:py-20">
-        <h2 id="faq-title" class="text-2xl font-black tracking-tight sm:text-3xl">Frequently asked questions</h2>
-        <div class="mt-6 divide-y divide-zinc-200 dark:divide-zinc-800">
-          <details class="group py-4">
-            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-[13.5px] font-bold text-zinc-800 dark:text-zinc-100 [&amp;::-webkit-details-marker]:hidden">
+        <p class="font-mono text-[10px] font-medium uppercase tracking-[0.2em] text-mute">05 — Answers</p>
+        <h2 id="faq-title" class="mt-3 text-[28px] font-semibold leading-tight tracking-[-0.03em] text-ink sm:text-[34px]">
+          Frequently asked questions
+        </h2>
+        <div class="mt-7 border-t border-hairline">
+          <details class="group border-b border-hairline py-4">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-[14px] font-medium text-ink [&amp;::-webkit-details-marker]:hidden">
               Is SnapMotion Studio free to use?
-              <span class="text-lg leading-none text-indigo-500 transition-transform duration-200 group-open:rotate-45" aria-hidden="true">+</span>
+              <span class="font-mono text-[15px] leading-none text-mute transition-transform duration-200 group-open:rotate-45" aria-hidden="true">+</span>
             </summary>
-            <p class="mt-2 text-[12.5px] leading-6 text-zinc-600 dark:text-zinc-400">Yes. Every template, colour control and export option is free, with no account, no watermark and no export limit. The studio runs in your browser, so there is nothing to install.</p>
+            <p class="mt-2 max-w-2xl text-[12.5px] leading-6 text-body">Yes. Every template, colour control and export option is free, with no account, no watermark and no export limit. The studio runs in your browser, so there is nothing to install.</p>
           </details>
-          <details class="group py-4">
-            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-[13.5px] font-bold text-zinc-800 dark:text-zinc-100 [&amp;::-webkit-details-marker]:hidden">
+          <details class="group border-b border-hairline py-4">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-[14px] font-medium text-ink [&amp;::-webkit-details-marker]:hidden">
               Do I need an account to export a video?
-              <span class="text-lg leading-none text-indigo-500 transition-transform duration-200 group-open:rotate-45" aria-hidden="true">+</span>
+              <span class="font-mono text-[15px] leading-none text-mute transition-transform duration-200 group-open:rotate-45" aria-hidden="true">+</span>
             </summary>
-            <p class="mt-2 text-[12.5px] leading-6 text-zinc-600 dark:text-zinc-400">No. Open the studio, choose a template and export immediately. Your settings are saved in your own browser with localStorage, not on a server.</p>
+            <p class="mt-2 max-w-2xl text-[12.5px] leading-6 text-body">No. Open the studio, choose a template and export immediately. Your settings are saved in your own browser with localStorage, not on a server.</p>
           </details>
-          <details class="group py-4">
-            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-[13.5px] font-bold text-zinc-800 dark:text-zinc-100 [&amp;::-webkit-details-marker]:hidden">
+          <details class="group border-b border-hairline py-4">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-[14px] font-medium text-ink [&amp;::-webkit-details-marker]:hidden">
               How do I add the animation to CapCut or Premiere Pro?
-              <span class="text-lg leading-none text-indigo-500 transition-transform duration-200 group-open:rotate-45" aria-hidden="true">+</span>
+              <span class="font-mono text-[15px] leading-none text-mute transition-transform duration-200 group-open:rotate-45" aria-hidden="true">+</span>
             </summary>
-            <p class="mt-2 text-[12.5px] leading-6 text-zinc-600 dark:text-zinc-400">Download the transparent WebM and place it on a track above your footage. Scale and position it like any overlay. If your editor prefers MP4, export with a green or magenta background and remove the colour with a chroma key.</p>
+            <p class="mt-2 max-w-2xl text-[12.5px] leading-6 text-body">Download the transparent WebM and place it on a track above your footage. Scale and position it like any overlay. If your editor prefers MP4, export with a green or magenta background and remove the colour with a chroma key.</p>
           </details>
-          <details class="group py-4">
-            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-[13.5px] font-bold text-zinc-800 dark:text-zinc-100 [&amp;::-webkit-details-marker]:hidden">
+          <details class="group border-b border-hairline py-4">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-[14px] font-medium text-ink [&amp;::-webkit-details-marker]:hidden">
               Does the WebM export keep its transparency?
-              <span class="text-lg leading-none text-indigo-500 transition-transform duration-200 group-open:rotate-45" aria-hidden="true">+</span>
+              <span class="font-mono text-[15px] leading-none text-mute transition-transform duration-200 group-open:rotate-45" aria-hidden="true">+</span>
             </summary>
-            <p class="mt-2 text-[12.5px] leading-6 text-zinc-600 dark:text-zinc-400">Yes in Chrome and Edge. The studio records the canvas with an alpha channel, giving you a WebM overlay with a genuinely transparent background. If your editor cannot read WebM alpha, use the chroma-key MP4 instead.</p>
+            <p class="mt-2 max-w-2xl text-[12.5px] leading-6 text-body">Yes in Chrome and Edge. The studio records the canvas with an alpha channel, giving you a WebM overlay with a genuinely transparent background. If your editor cannot read WebM alpha, use the chroma-key MP4 instead.</p>
           </details>
-          <details class="group py-4">
-            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-[13.5px] font-bold text-zinc-800 dark:text-zinc-100 [&amp;::-webkit-details-marker]:hidden">
+          <details class="group border-b border-hairline py-4">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-[14px] font-medium text-ink [&amp;::-webkit-details-marker]:hidden">
               Can I use the animations in monetised or client videos?
-              <span class="text-lg leading-none text-indigo-500 transition-transform duration-200 group-open:rotate-45" aria-hidden="true">+</span>
+              <span class="font-mono text-[15px] leading-none text-mute transition-transform duration-200 group-open:rotate-45" aria-hidden="true">+</span>
             </summary>
-            <p class="mt-2 text-[12.5px] leading-6 text-zinc-600 dark:text-zinc-400">Yes. You can use your exports in monetised videos, client projects and social content. You keep the rights to the text, images and files you create. See the <a href="/terms/" class="font-semibold text-indigo-600 underline underline-offset-2 dark:text-indigo-300">Terms and Conditions</a> for the full licence.</p>
+            <p class="mt-2 max-w-2xl text-[12.5px] leading-6 text-body">Yes. You can use your exports in monetised videos, client projects and social content. You keep the rights to the text, images and files you create. See the <a href="/terms/" class="font-medium text-ink underline decoration-hairline underline-offset-2 hover:decoration-ink">Terms and Conditions</a> for the full licence.</p>
           </details>
-          <details class="group py-4">
-            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-[13.5px] font-bold text-zinc-800 dark:text-zinc-100 [&amp;::-webkit-details-marker]:hidden">
+          <details class="group border-b border-hairline py-4">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-[14px] font-medium text-ink [&amp;::-webkit-details-marker]:hidden">
               Are my photos and text uploaded anywhere?
-              <span class="text-lg leading-none text-indigo-500 transition-transform duration-200 group-open:rotate-45" aria-hidden="true">+</span>
+              <span class="font-mono text-[15px] leading-none text-mute transition-transform duration-200 group-open:rotate-45" aria-hidden="true">+</span>
             </summary>
-            <p class="mt-2 text-[12.5px] leading-6 text-zinc-600 dark:text-zinc-400">No. Profile pictures, text and animation settings are processed locally in your browser. Images are drawn straight to canvas; nothing is sent to a rendering server.</p>
+            <p class="mt-2 max-w-2xl text-[12.5px] leading-6 text-body">No. Profile pictures, text and animation settings are processed locally in your browser. Images are drawn straight to canvas; nothing is sent to a rendering server.</p>
           </details>
-          <details class="group py-4">
-            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-[13.5px] font-bold text-zinc-800 dark:text-zinc-100 [&amp;::-webkit-details-marker]:hidden">
+          <details class="group border-b border-hairline py-4">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-[14px] font-medium text-ink [&amp;::-webkit-details-marker]:hidden">
               Which browsers work best?
-              <span class="text-lg leading-none text-indigo-500 transition-transform duration-200 group-open:rotate-45" aria-hidden="true">+</span>
+              <span class="font-mono text-[15px] leading-none text-mute transition-transform duration-200 group-open:rotate-45" aria-hidden="true">+</span>
             </summary>
-            <p class="mt-2 text-[12.5px] leading-6 text-zinc-600 dark:text-zinc-400">Use Chrome or Edge for the most reliable recording, including transparent WebM and MP4. Firefox and Safari can preview the studio, but alpha video export support varies by version.</p>
+            <p class="mt-2 max-w-2xl text-[12.5px] leading-6 text-body">Use Chrome or Edge for the most reliable recording, including transparent WebM and MP4. Firefox and Safari can preview the studio, but alpha video export support varies by version.</p>
           </details>
         </div>
       </div>
     </section>
 
     <!-- CTA -->
-    <section aria-labelledby="cta-title" class="border-t border-zinc-200 bg-zinc-50 text-zinc-900 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100">
-      <div class="mx-auto max-w-6xl px-4 pb-16 pt-14 sm:pb-20">
-        <div class="rounded-3xl border border-indigo-500/20 bg-gradient-to-r from-indigo-600/10 via-violet-600/10 to-pink-500/10 px-6 py-10 text-center dark:border-indigo-500/25">
-          <h2 id="cta-title" class="text-2xl font-black tracking-tight sm:text-3xl">Ready to make your first overlay?</h2>
-          <p class="mx-auto mt-2 max-w-xl text-[13px] leading-6 text-zinc-600 dark:text-zinc-400">No sign-up, no watermark. Pick a template, make it yours and export in a couple of minutes.</p>
-          <a href="#studio" class="mt-5 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-3 text-[12px] font-bold text-white shadow-lg shadow-indigo-600/25 transition-transform hover:scale-[1.02]">
+    <section aria-labelledby="cta-title" class="border-t border-hairline bg-canvas">
+      <div class="mx-auto max-w-6xl px-4 py-14 sm:py-20">
+        <div class="rounded-panel bg-ink px-6 py-12 text-center sm:px-10 sm:py-16">
+          <p class="font-mono text-[9.5px] font-medium uppercase tracking-[0.2em] text-canvas/50">No sign-up · no watermark</p>
+          <h2 id="cta-title" class="mx-auto mt-4 max-w-2xl text-[28px] font-semibold leading-tight tracking-[-0.03em] text-canvas sm:text-[38px]">
+            Ready to make your first overlay?
+          </h2>
+          <p class="mx-auto mt-3 max-w-xl text-[13px] leading-6 text-canvas/60">
+            Pick a template, make it yours and export in a couple of minutes. Every format and every
+            control is unlocked from the start.
+          </p>
+          <a href="#studio" class="mt-7 inline-flex h-11 items-center gap-2 rounded-pill bg-canvas px-5 text-[13px] font-medium text-ink transition-opacity hover:opacity-85">
             Open the studio
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5" aria-hidden="true">
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
           </a>
         </div>
       </div>

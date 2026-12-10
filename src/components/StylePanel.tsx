@@ -1,7 +1,17 @@
+import type { ReactNode } from 'react';
 import { Palette, Sparkles } from 'lucide-react';
 import { PALETTES, SHOW_COUNT_FIELDS, TEMPLATES } from '../lib/presets';
 import type { Config, MotionStyle, ShadowIntensity, FontStyle } from '../types';
-import { ColorField, NumberInput, Panel, RangeField, Segmented, TextInput, ToggleRow } from './ui';
+import {
+  ColorField,
+  Eyebrow,
+  NumberInput,
+  Panel,
+  RangeField,
+  Segmented,
+  TextInput,
+  ToggleRow
+} from './ui';
 
 const MOTION_OPTIONS: Array<{ value: MotionStyle; label: string }> = [
   { value: 'slideUp', label: 'Slide up' },
@@ -16,6 +26,10 @@ const FONT_OPTIONS: Array<{ value: FontStyle; label: string }> = [
   { value: 'geometric', label: 'Bold block' }
 ];
 
+function SectionLabel({ children }: { children: ReactNode }) {
+  return <Eyebrow className="mb-1.5 block text-[9px] tracking-[0.16em]">{children}</Eyebrow>;
+}
+
 export function StylePanel({
   config,
   patch
@@ -25,19 +39,16 @@ export function StylePanel({
 }) {
   const meta = TEMPLATES[config.template];
   const isSubscribe = config.template.startsWith('subscribe');
-  const showFont =
-    isSubscribe || config.template === 'kinetic' || config.template === 'counter';
+  const showFont = isSubscribe || config.template === 'kinetic' || config.template === 'counter';
   const showParticles = config.template === 'actions' || config.template === 'likeBurst';
   const showCount = SHOW_COUNT_FIELDS.includes(config.template);
 
   return (
-    <Panel title="Style & Motion" icon={<Palette className="h-3.5 w-3.5" />}>
+    <Panel title="Style & motion">
       <div className="space-y-4">
         {/* Presets */}
         <div>
-          <span className="mb-1.5 block text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">
-            Colour presets
-          </span>
+          <SectionLabel>Colour presets</SectionLabel>
           <div className="flex flex-wrap gap-1">
             {PALETTES.map((preset) => (
               <button
@@ -45,7 +56,7 @@ export function StylePanel({
                 type="button"
                 onClick={() => patch(preset.patch)}
                 title={`Apply the ${preset.label} palette`}
-                className="flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-zinc-50/60 px-2 py-1 text-[10px] font-semibold text-zinc-500 transition-colors hover:border-indigo-400/60 hover:text-zinc-900 dark:border-zinc-800 dark:bg-zinc-950/40 dark:text-zinc-400 dark:hover:text-zinc-100"
+                className="flex items-center gap-1.5 rounded-pill border border-hairline bg-canvas px-2.5 py-1 text-[10.5px] font-medium text-body transition-colors hover:border-ink hover:text-ink"
               >
                 <span
                   className="h-2.5 w-2.5 rounded-full ring-1 ring-black/10"
@@ -62,9 +73,7 @@ export function StylePanel({
         {/* Motion */}
         {isSubscribe && (
           <div>
-            <span className="mb-1.5 block text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">
-              Entrance & exit
-            </span>
+            <SectionLabel>Entrance & exit</SectionLabel>
             <Segmented
               options={MOTION_OPTIONS}
               value={config.animationStyle}
@@ -74,9 +83,7 @@ export function StylePanel({
         )}
 
         <div>
-          <span className="mb-1.5 block text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">
-            Speed
-          </span>
+          <SectionLabel>Speed</SectionLabel>
           <Segmented
             columns={4}
             options={[
@@ -92,9 +99,7 @@ export function StylePanel({
 
         {showFont && (
           <div>
-            <span className="mb-1.5 block text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">
-              Typography
-            </span>
+            <SectionLabel>Typography</SectionLabel>
             <Segmented
               columns={3}
               options={FONT_OPTIONS}
@@ -106,9 +111,7 @@ export function StylePanel({
 
         {/* Colours */}
         <div>
-          <span className="mb-1.5 block text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">
-            Colours
-          </span>
+          <SectionLabel>Colours</SectionLabel>
           <div className="grid grid-cols-2 gap-1.5">
             <ColorField
               label="Card / panel"
@@ -169,9 +172,7 @@ export function StylePanel({
             display={`${config.borderRadius}px`}
           />
           <div>
-            <span className="mb-1.5 block text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">
-              Drop shadow
-            </span>
+            <SectionLabel>Drop shadow</SectionLabel>
             <Segmented
               columns={3}
               options={[
@@ -220,10 +221,11 @@ export function StylePanel({
           </div>
         )}
 
-        <div className="flex items-start gap-2 rounded-xl border border-indigo-500/20 bg-indigo-500/[0.07] p-2.5 text-[10px] leading-relaxed text-indigo-600/90 dark:text-indigo-300/90">
+        <div className="flex items-start gap-2 rounded-field border border-hairline bg-canvas p-2.5 text-[10px] leading-relaxed text-mute">
           <Sparkles className="mt-0.5 h-3 w-3 shrink-0" />
           <span>
-            Everything renders on canvas, so <strong>{meta.short}</strong> exports with identical motion at 60 fps.
+            Everything renders on canvas, so <strong className="font-medium text-body">{meta.short}</strong>{' '}
+            exports with identical motion at 60 fps.
           </span>
         </div>
       </div>

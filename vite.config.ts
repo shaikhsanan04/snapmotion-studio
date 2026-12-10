@@ -54,6 +54,7 @@ function sitePartials(): Plugin {
     transformIndexHtml(html) {
       return html
         .replaceAll('__SITE_URL__', SITE_URL)
+        .replace('</head>', `    ${read('theme-init.html')}  </head>`)
         .replace('<!--SITE_HEADER-->', read('site-header.html'))
         .replace('<!--SITE_FOOTER-->', read('site-footer.html'));
     },

@@ -1,0 +1,15 @@
+<!-- Applies the studio theme before first paint to avoid a light flash. -->
+<script>
+  (function () {
+    try {
+      if (localStorage.getItem('snapmotion.theme') === 'dark') {
+        document.documentElement.classList.add('dark');
+        document.documentElement.style.colorScheme = 'dark';
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', '#0a0a0a');
+      }
+    } catch (error) {
+      /* storage may be unavailable */
+    }
+  })();
+</script>

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Moon, Sun, Sparkles } from 'lucide-react';
+import { ArrowUpRight, Moon, Sparkles, Sun } from 'lucide-react';
 import { Stage } from './components/Stage';
 import { TemplateGallery } from './components/TemplateGallery';
 import { ContentPanel } from './components/ContentPanel';
@@ -20,6 +20,7 @@ import { useExporter } from './hooks/useExporter';
 import type { BgMode, Config, Resolution, TemplateId } from './types';
 
 const STORAGE_KEY = 'snapmotion.config.v2';
+const THEME_KEY = 'snapmotion.theme';
 
 const isTemplateId = (value: unknown): value is TemplateId =>
   typeof value === 'string' && Object.prototype.hasOwnProperty.call(TEMPLATES, value);
@@ -39,8 +40,16 @@ function loadConfig(): Config {
   return { ...BASE_CONFIG };
 }
 
+function loadTheme(): boolean {
+  try {
+    return localStorage.getItem(THEME_KEY) === 'dark';
+  } catch {
+    return false;
+  }
+}
+
 export default function App() {
-  const [darkUi, setDarkUi] = useState(true);
+  const [darkUi, setDarkUi] = useState(loadTheme);
   const [config, setConfig] = useState<Config>(loadConfig);
   const [bgMode, setBgMode] = useState<BgMode>('transparent');
   const [resolution, setResolution] = useState<Resolution>('1080p');
@@ -79,6 +88,18 @@ export default function App() {
       '',
       `${window.location.pathname}${query ? `?${query}` : ''}${window.location.hash}`
     );
+  }, []);
+
+  // Re-run hash scrolling after React mounts so /#studio and /#templates land
+  // in the right place even on a cold load from another page.
+  useEffect(() => {
+    const hash = window.location.hash;
+    if (!hash || hash === '#') return;
+    const target = document.querySelector(hash);
+    if (!target) return;
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => target.scrollIntoView({ block: 'start' }));
+    });
   }, []);
 
   // -------------------------------------------------------------------------
@@ -143,6 +164,14 @@ export default function App() {
     const root = document.documentElement;
     root.classList.toggle('dark', darkUi);
     root.style.colorScheme = darkUi ? 'dark' : 'light';
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute('content', darkUi ? '#0a0a0a' : '#fafafa');
+    try {
+      localStorage.setItem(THEME_KEY, darkUi ? 'dark' : 'light');
+    } catch {
+      // storage may be unavailable
+    }
   }, [darkUi]);
 
   // -------------------------------------------------------------------------
@@ -290,90 +319,96 @@ export default function App() {
   );
 
   const activeMeta = TEMPLATES[config.template];
+  const templateCount = Object.keys(TEMPLATES).length;
 
   return (
     <div
       id="studio"
-      className="min-h-screen bg-zinc-50 text-zinc-900 transition-colors duration-200 dark:bg-zinc-950 dark:text-zinc-100"
+      className="min-h-screen bg-canvas text-ink transition-colors duration-200"
       onPointerDown={() => soundEngine.init()}
     >
-      {/* Header */}
-      <header className="sticky top-0 z-40 border-b border-zinc-200/70 bg-white/80 backdrop-blur-xl dark:border-zinc-800/70 dark:bg-zinc-950/80">
-        <div className="mx-auto flex h-16 max-w-[1720px] items-center gap-3 px-3 lg:px-5">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-tr from-indigo-600 via-violet-600 to-pink-500 text-white shadow-lg shadow-indigo-600/25">
-              <Sparkles className="h-4 w-4" />
-            </div>
-            <div>
-              <div className="flex items-center gap-1.5">
-                <span className="text-[15px] font-black tracking-tight">SnapMotion</span>
-                <span className="rounded-full border border-indigo-500/25 bg-indigo-500/10 px-1.5 py-0.5 text-[8.5px] font-bold uppercase tracking-wider text-indigo-500 dark:text-indigo-300">
-                  Studio
-                </span>
-              </div>
-              <p className="hidden text-[10px] text-zinc-400 sm:block">
-                Social motion graphics, rendered locally
-              </p>
-            </div>
-          </div>
-
-          <div className="hidden min-w-0 flex-1 items-center justify-center gap-2 md:flex">
-            <span className="flex items-center gap-1.5 rounded-full border border-zinc-200 bg-zinc-50 px-2.5 py-1 text-[10.5px] font-bold text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300">
-              <span className={`h-2 w-2 rounded-full bg-gradient-to-br ${activeMeta.gradient}`} />
-              {activeMeta.label}
+      {/* Toolbar — sits under the static site header on the home page */}
+      <header className="sticky top-14 z-30 border-b border-hairline bg-canvas/85 backdrop-blur-xl">
+        <div className="mx-auto flex h-14 max-w-[1760px] items-center gap-3 px-4 lg:px-6">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <span className="font-mono text-[9.5px] font-medium uppercase tracking-[0.18em] text-mute">
+              Studio
             </span>
-            <span className="hidden truncate text-[10.5px] text-zinc-400 lg:block">{activeMeta.description}</span>
+            <span className="h-3.5 w-px shrink-0 bg-hairline" aria-hidden="true" />
+            <span className="truncate text-[13px] font-medium text-ink">{activeMeta.label}</span>
+            <span className="hidden truncate text-[12px] text-mute xl:inline">
+              {activeMeta.description}
+            </span>
           </div>
 
-          <nav aria-label="Site" className="hidden shrink-0 items-center gap-0.5 lg:flex">
-            <a
-              href="/#learn-more"
-              className="rounded-lg px-2 py-1.5 text-[11px] font-semibold text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-white"
-            >
-              Guide
-            </a>
-            <a
-              href="/about/"
-              className="rounded-lg px-2 py-1.5 text-[11px] font-semibold text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-white"
-            >
-              About
-            </a>
-            <a
-              href="/contact/"
-              className="rounded-lg px-2 py-1.5 text-[11px] font-semibold text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-white"
-            >
-              Contact
-            </a>
-          </nav>
+          <div className="ml-auto flex shrink-0 items-center gap-2">
+            <span className="hidden items-center gap-1.5 lg:flex">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
+              <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-mute">
+                Local render
+              </span>
+            </span>
 
-          <div className="ml-auto flex items-center gap-2">
             <select
               value={resolution}
               onChange={(event) => setResolution(event.target.value as Resolution)}
               aria-label="Export resolution"
-              className="cursor-pointer rounded-lg border border-zinc-200 bg-zinc-50/70 px-2 py-1.5 text-[10.5px] font-bold text-zinc-600 outline-none focus:border-indigo-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300"
+              className="h-8 cursor-pointer rounded-field border border-hairline bg-elevated px-2 font-mono text-[10px] font-medium uppercase tracking-[0.08em] text-body outline-none transition-colors hover:border-faint focus:border-accent"
             >
-              <option value="720p">720p · 60fps</option>
-              <option value="1080p">1080p · 60fps</option>
+              <option value="720p">720p / 60</option>
+              <option value="1080p">1080p / 60</option>
             </select>
 
             <button
               type="button"
               onClick={() => setDarkUi((value) => !value)}
-              title={darkUi ? 'Switch to light UI' : 'Switch to dark UI'}
-              className="flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-200 bg-zinc-50/70 text-zinc-500 transition-colors hover:text-zinc-900 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:text-white"
+              title={darkUi ? 'Switch to light interface' : 'Switch to dark interface'}
+              aria-label={darkUi ? 'Switch to light interface' : 'Switch to dark interface'}
+              className="flex h-8 w-8 items-center justify-center rounded-field border border-hairline bg-elevated text-mute transition-colors hover:border-faint hover:text-ink"
             >
-              {darkUi ? <Sun className="h-4 w-4 text-amber-400" /> : <Moon className="h-4 w-4 text-indigo-600" />}
+              {darkUi ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
             </button>
+
+            <a
+              href="/#learn-more"
+              className="hidden h-8 items-center gap-1 rounded-pill bg-ink px-3.5 text-[11.5px] font-medium text-canvas transition-opacity hover:opacity-85 sm:inline-flex"
+            >
+              Guide
+              <ArrowUpRight className="h-3 w-3" />
+            </a>
+          </div>
+        </div>
+
+        {/* Spec strip */}
+        <div className="border-t border-hairline-soft bg-elevated/50">
+          <div className="mx-auto flex h-8 max-w-[1760px] items-center gap-3 overflow-hidden px-4 font-mono text-[9px] uppercase tracking-[0.16em] text-mute lg:px-6">
+            <span className="truncate text-ink">{activeMeta.group}</span>
+            <span className="text-hairline" aria-hidden="true">·</span>
+            <span className="truncate">{activeMeta.short}</span>
+            <span className="ml-auto hidden shrink-0 gap-5 sm:flex">
+              <span>60 fps</span>
+              <span>{resolution === '1080p' ? '1920×1080' : '1280×720'}</span>
+              <span className="text-ink">
+                {bgMode === 'transparent' ? 'Alpha on' : bgMode === 'green' ? 'Key · green' : bgMode === 'magenta' ? 'Key · magenta' : 'Dark plate'}
+              </span>
+            </span>
           </div>
         </div>
       </header>
 
       {/* Workspace */}
-      <main className="mx-auto grid w-full max-w-[1720px] grid-cols-1 gap-3 p-3 lg:p-5 min-[1120px]:grid-cols-[298px_minmax(0,1fr)_318px] 2xl:grid-cols-[318px_minmax(0,1fr)_338px]">
+      <main className="mx-auto grid w-full max-w-[1760px] grid-cols-1 gap-3 p-3 lg:p-4 min-[1120px]:grid-cols-[300px_minmax(0,1fr)_320px] 2xl:grid-cols-[320px_minmax(0,1fr)_340px]">
         {/* Left rail */}
-        <aside className="order-2 flex flex-col gap-3 min-[1120px]:order-1 min-[1120px]:max-h-[calc(100vh-6rem)] min-[1120px]:overflow-y-auto min-[1120px]:pr-0.5 panel-scroll">
-          <Panel title="Graphics" icon={<Sparkles className="h-3.5 w-3.5" />}>
+        <aside className="order-2 flex flex-col gap-3 pb-8 min-[1120px]:order-1 min-[1120px]:max-h-[calc(100vh-11.5rem)] min-[1120px]:overflow-y-auto min-[1120px]:pr-0.5 panel-scroll rail-mask">
+          <Panel
+            title="Graphics"
+            action={
+              <span className="font-mono text-[9.5px] tabular-nums text-faint">
+                {String(templateCount).padStart(2, '0')}
+              </span>
+            }
+            bodyClassName="p-2"
+          >
             <TemplateGallery active={config.template} onSelect={handleSelectTemplate} />
           </Panel>
 
@@ -414,7 +449,7 @@ export default function App() {
         </section>
 
         {/* Right rail */}
-        <aside className="order-3 flex flex-col gap-3 min-[1120px]:max-h-[calc(100vh-6rem)] min-[1120px]:overflow-y-auto min-[1120px]:pl-0.5 panel-scroll">
+        <aside className="order-3 flex flex-col gap-3 pb-8 min-[1120px]:max-h-[calc(100vh-11.5rem)] min-[1120px]:overflow-y-auto min-[1120px]:pl-0.5 panel-scroll rail-mask">
           <StylePanel config={config} patch={patch} />
           <ExportPanel
             exporting={exporting}
@@ -431,8 +466,11 @@ export default function App() {
 
       {/* Toast */}
       {toast && (
-        <div className="fixed bottom-4 right-4 z-50 flex max-w-sm animate-toast-in items-start gap-2.5 rounded-xl border border-indigo-400/30 bg-indigo-600 px-3.5 py-2.5 text-white shadow-2xl">
-          <Sparkles className="mt-0.5 h-4 w-4 shrink-0" />
+        <div
+          role="status"
+          className="fixed bottom-4 right-4 z-50 flex max-w-sm animate-toast-in items-start gap-2.5 rounded-card border border-hairline bg-ink px-3.5 py-2.5 text-canvas shadow-float"
+        >
+          <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 opacity-70" />
           <p className="text-[11.5px] font-medium leading-snug">{toast}</p>
         </div>
       )}

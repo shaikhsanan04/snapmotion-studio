@@ -1,37 +1,44 @@
 import type { CSSProperties, ReactNode } from 'react';
 
 // ---------------------------------------------------------------------------
-// Panel
+// Panel — flat hairline section with a mono spec-sheet header
 // ---------------------------------------------------------------------------
 
 export function Panel({
   title,
-  icon,
   action,
   children,
-  className = ''
+  className = '',
+  bodyClassName = 'p-3.5'
 }: {
   title?: string;
-  icon?: ReactNode;
   action?: ReactNode;
   children: ReactNode;
   className?: string;
+  bodyClassName?: string;
 }) {
   return (
-    <section
-      className={`rounded-2xl border border-zinc-200/80 bg-white/95 shadow-sm backdrop-blur-sm dark:border-zinc-800/80 dark:bg-zinc-900/55 ${className}`}
-    >
+    <section className={`rounded-card border border-hairline bg-elevated ${className}`}>
       {title && (
-        <header className="flex items-center justify-between gap-2 px-4 pt-3.5">
-          <h2 className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.16em] text-zinc-500 dark:text-zinc-400">
-            {icon}
+        <header className="flex h-9 items-center justify-between gap-2 border-b border-hairline px-3.5">
+          <h2 className="font-mono text-[9.5px] font-medium uppercase tracking-[0.16em] text-mute">
             {title}
           </h2>
           {action}
         </header>
       )}
-      <div className="p-4">{children}</div>
+      <div className={bodyClassName}>{children}</div>
     </section>
+  );
+}
+
+export function Eyebrow({ children, className = '' }: { children: ReactNode; className?: string }) {
+  return (
+    <span
+      className={`font-mono text-[9.5px] font-medium uppercase tracking-[0.14em] text-mute ${className}`}
+    >
+      {children}
+    </span>
   );
 }
 
@@ -39,8 +46,17 @@ export function Panel({
 // Inputs
 // ---------------------------------------------------------------------------
 
-const inputClasses =
-  'w-full rounded-xl border border-zinc-200 bg-zinc-50/70 px-3 py-2 text-[13px] font-medium text-zinc-900 outline-none transition-colors placeholder:text-zinc-400 focus:border-indigo-500 focus:bg-white dark:border-zinc-800 dark:bg-zinc-950/60 dark:text-zinc-100 dark:placeholder:text-zinc-600 dark:focus:border-indigo-500 dark:focus:bg-zinc-950';
+const fieldClasses =
+  'w-full rounded-field border border-hairline bg-canvas px-2.5 text-[12px] font-normal text-ink outline-none transition-colors placeholder:text-faint hover:border-faint focus:border-accent focus:ring-2 focus:ring-accent/15';
+
+function Label({ children, hint }: { children: ReactNode; hint?: ReactNode }) {
+  return (
+    <span className="mb-1.5 flex items-center justify-between gap-2 text-[10.5px] font-medium text-body">
+      <span>{children}</span>
+      {hint && <span className="font-mono text-[9.5px] font-normal text-faint">{hint}</span>}
+    </span>
+  );
+}
 
 export function TextInput({
   label,
@@ -57,16 +73,13 @@ export function TextInput({
 }) {
   return (
     <label className="block">
-      <span className="mb-1.5 flex items-center justify-between gap-2 text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">
-        <span>{label}</span>
-        {hint && <span className="font-normal text-zinc-400 dark:text-zinc-600">{hint}</span>}
-      </span>
+      <Label hint={hint}>{label}</Label>
       <input
         type="text"
         value={value}
         placeholder={placeholder}
         onChange={(event) => onChange(event.target.value)}
-        className={inputClasses}
+        className={`${fieldClasses} h-8`}
       />
     </label>
   );
@@ -91,10 +104,7 @@ export function NumberInput({
 }) {
   return (
     <label className="block">
-      <span className="mb-1.5 flex items-center justify-between gap-2 text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">
-        <span>{label}</span>
-        {hint && <span className="font-normal text-zinc-400 dark:text-zinc-600">{hint}</span>}
-      </span>
+      <Label hint={hint}>{label}</Label>
       <input
         type="number"
         value={value}
@@ -102,7 +112,7 @@ export function NumberInput({
         max={max}
         step={step}
         onChange={(event) => onChange(Number(event.target.value))}
-        className={inputClasses}
+        className={`${fieldClasses} h-8`}
       />
     </label>
   );
@@ -128,11 +138,9 @@ export function RangeField({
   const fill = ((value - min) / (max - min)) * 100;
   return (
     <label className="block">
-      <span className="mb-1 flex items-center justify-between gap-2 text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">
+      <span className="mb-0.5 flex items-center justify-between gap-2 text-[10.5px] font-medium text-body">
         <span>{label}</span>
-        <span className="font-mono text-[11px] font-semibold text-zinc-700 dark:text-zinc-200">
-          {display ?? value}
-        </span>
+        <span className="font-mono text-[10px] font-medium text-ink">{display ?? value}</span>
       </span>
       <input
         type="range"
@@ -165,26 +173,22 @@ export function ToggleRow({
       role="switch"
       aria-checked={checked}
       onClick={() => onChange(!checked)}
-      className="flex w-full items-center justify-between gap-3 text-left"
+      className="group flex w-full items-center justify-between gap-3 py-1.5 text-left"
     >
       <span className="min-w-0">
-        <span className="flex items-center gap-2 text-[12px] font-semibold text-zinc-700 dark:text-zinc-200">
-          {label}
-        </span>
+        <span className="flex items-center gap-1.5 text-[11.5px] font-medium text-ink">{label}</span>
         {description && (
-          <span className="mt-0.5 block text-[10.5px] leading-tight text-zinc-400 dark:text-zinc-500">
-            {description}
-          </span>
+          <span className="mt-0.5 block text-[10px] leading-tight text-mute">{description}</span>
         )}
       </span>
       <span
-        className={`relative h-5 w-9 shrink-0 rounded-full transition-colors duration-200 ${
-          checked ? 'bg-indigo-500' : 'bg-zinc-300 dark:bg-zinc-700'
+        className={`relative h-[17px] w-[30px] shrink-0 rounded-full border transition-colors duration-150 ${
+          checked ? 'border-ink bg-ink' : 'border-hairline bg-hairline-soft'
         }`}
       >
         <span
-          className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all duration-200 ${
-            checked ? 'left-[18px]' : 'left-0.5'
+          className={`absolute top-[2px] h-[11px] w-[11px] rounded-full transition-all duration-150 ${
+            checked ? 'left-[15px] bg-canvas' : 'left-[2px] bg-elevated shadow-whisper'
           }`}
         />
       </span>
@@ -205,7 +209,7 @@ export function Segmented<T extends string>({
 }) {
   return (
     <div
-      className="grid gap-1.5"
+      className="grid gap-0.5 rounded-field border border-hairline bg-hairline-soft p-0.5"
       style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}
     >
       {options.map((option) => {
@@ -215,11 +219,12 @@ export function Segmented<T extends string>({
             key={option.value}
             type="button"
             title={option.title}
+            aria-pressed={active}
             onClick={() => onChange(option.value)}
-            className={`rounded-lg border px-2 py-1.5 text-[11px] font-bold transition-all ${
+            className={`h-[26px] truncate rounded-[4px] px-1 text-[10.5px] font-medium transition-all ${
               active
-                ? 'border-indigo-500 bg-indigo-500 text-white shadow-sm shadow-indigo-500/25'
-                : 'border-zinc-200 bg-zinc-50/60 text-zinc-500 hover:border-indigo-400/60 hover:text-zinc-800 dark:border-zinc-800 dark:bg-zinc-950/40 dark:text-zinc-400 dark:hover:text-zinc-100'
+                ? 'border border-hairline bg-raised text-ink shadow-whisper'
+                : 'border border-transparent text-mute hover:text-ink'
             }`}
           >
             {option.label}
@@ -240,8 +245,8 @@ export function ColorField({
   onChange: (value: string) => void;
 }) {
   return (
-    <label className="rounded-xl border border-zinc-200/80 bg-zinc-50/60 p-2 dark:border-zinc-800 dark:bg-zinc-950/40">
-      <span className="mb-1 block text-[10px] font-semibold text-zinc-500 dark:text-zinc-400">
+    <label className="rounded-field border border-hairline bg-canvas p-1.5 transition-colors hover:border-faint focus-within:border-accent">
+      <span className="mb-1 block font-mono text-[8.5px] font-medium uppercase tracking-[0.1em] text-mute">
         {label}
       </span>
       <span className="flex items-center gap-1.5">
@@ -249,10 +254,10 @@ export function ColorField({
           type="color"
           value={value}
           onChange={(event) => onChange(event.target.value)}
-          className="h-6 w-8 shrink-0 cursor-pointer rounded-md border-0 bg-transparent p-0"
+          className="h-[18px] w-[24px] shrink-0 cursor-pointer rounded-[3px] border border-hairline bg-transparent p-0"
           aria-label={label}
         />
-        <span className="truncate font-mono text-[10px] uppercase text-zinc-500 dark:text-zinc-500">
+        <span className="truncate font-mono text-[9.5px] uppercase text-body">
           {value.replace('#', '')}
         </span>
       </span>
@@ -274,7 +279,7 @@ export function GhostButton({
       type="button"
       onClick={onClick}
       title={title}
-      className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-white/60 px-2 py-1 text-[10px] font-semibold text-zinc-500 transition-colors hover:border-indigo-400/60 hover:text-zinc-900 dark:border-zinc-800 dark:bg-zinc-950/40 dark:text-zinc-400 dark:hover:text-zinc-100"
+      className="inline-flex h-6 items-center gap-1 rounded-field border border-transparent px-1.5 text-[10px] font-medium text-mute transition-colors hover:border-hairline hover:bg-hairline-soft hover:text-ink"
     >
       {children}
     </button>

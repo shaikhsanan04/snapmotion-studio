@@ -44,18 +44,19 @@ export function TemplateGallery({
   onSelect: (id: TemplateId) => void;
 }) {
   return (
-    <div className="space-y-3.5">
+    <div className="space-y-4">
       {Object.entries(GROUPS).map(([group, ids]) => (
         <div key={group}>
-          <div className="mb-1.5 flex items-center justify-between px-0.5">
-            <span className="text-[9.5px] font-bold uppercase tracking-[0.18em] text-zinc-400 dark:text-zinc-500">
+          <div className="mb-1.5 flex items-center justify-between px-1">
+            <span className="font-mono text-[9px] font-medium uppercase tracking-[0.18em] text-mute">
               {group}
             </span>
-            <span className="font-mono text-[9px] text-zinc-400 dark:text-zinc-600">
-              {ids.length}
+            <span className="font-mono text-[9px] tabular-nums text-faint">
+              {String(ids.length).padStart(2, '0')}
             </span>
           </div>
-          <div className="grid grid-cols-2 gap-1.5">
+
+          <div className="grid grid-cols-2 gap-1">
             {ids.map((id) => {
               const meta = TEMPLATES[id];
               const Icon = ICONS[meta.icon] ?? Heart;
@@ -66,29 +67,39 @@ export function TemplateGallery({
                   type="button"
                   onClick={() => onSelect(id)}
                   title={meta.description}
-                  className={`group relative overflow-hidden rounded-xl border p-2 text-left transition-all ${
+                  aria-pressed={isActive}
+                  className={`group relative flex flex-col rounded-field border p-2 text-left transition-colors ${
                     isActive
-                      ? 'border-indigo-500/70 bg-indigo-500/10 shadow-[0_0_0_1px_rgba(99,102,241,0.18)]'
-                      : 'border-zinc-200/90 bg-zinc-50/70 hover:border-indigo-400/60 hover:bg-white dark:border-zinc-800 dark:bg-zinc-950/40 dark:hover:border-indigo-500/40 dark:hover:bg-zinc-900/80'
+                      ? 'border-ink bg-canvas'
+                      : 'border-transparent hover:border-hairline hover:bg-canvas'
                   }`}
                 >
                   <span
-                    className={`mb-1.5 flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br ${meta.gradient} text-white shadow-sm`}
+                    className={`mb-2 grid h-6 w-6 place-items-center rounded-[5px] border transition-colors ${
+                      isActive
+                        ? 'border-ink bg-ink text-canvas'
+                        : 'border-hairline bg-hairline-soft text-body group-hover:text-ink'
+                    }`}
                   >
-                    <Icon className="h-3.5 w-3.5" strokeWidth={2.4} />
+                    <Icon className="h-3 w-3" strokeWidth={2.2} />
                   </span>
+
                   <span
-                    className={`block text-[11px] font-bold leading-tight ${
-                      isActive ? 'text-indigo-600 dark:text-indigo-300' : 'text-zinc-700 dark:text-zinc-200'
+                    className={`block text-[11.5px] font-medium leading-tight ${
+                      isActive ? 'text-ink' : 'text-body group-hover:text-ink'
                     }`}
                   >
                     {meta.short}
                   </span>
-                  <span className="mt-0.5 block text-[9px] font-medium uppercase tracking-wide text-zinc-400 dark:text-zinc-600">
+                  <span className="mt-0.5 block font-mono text-[8px] uppercase tracking-[0.12em] text-faint">
                     {group === 'Typography & Extras' ? 'Extra' : group.split(' ')[0]}
                   </span>
+
                   {isActive && (
-                    <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-indigo-400 shadow-[0_0_8px_2px_rgba(99,102,241,0.45)]" />
+                    <span
+                      className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-ink"
+                      aria-hidden="true"
+                    />
                   )}
                 </button>
               );

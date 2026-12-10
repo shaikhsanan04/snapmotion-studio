@@ -23,7 +23,13 @@ function markActiveNav() {
 
   document.querySelectorAll<HTMLAnchorElement>(`a[data-nav="${key}"]`).forEach((link) => {
     link.setAttribute('aria-current', 'page');
-    link.className = 'rounded-lg bg-zinc-900 px-2.5 py-1.5 text-[11px] font-bold text-white';
+    link.className =
+      'rounded-field bg-hairline-soft px-2.5 py-1.5 text-[12px] font-medium text-ink';
+  });
+
+  document.querySelectorAll<HTMLAnchorElement>(`a[data-nav-mobile="${key}"]`).forEach((link) => {
+    link.setAttribute('aria-current', 'page');
+    link.classList.add('bg-hairline-soft', 'text-ink');
   });
 }
 

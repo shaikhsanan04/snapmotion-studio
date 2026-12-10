@@ -1,0 +1,159 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    margin: 0;
+    min-width: 320px;
+    min-height: 100vh;
+    font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    background-color: #fafafa;
+    color: #18181b;
+  }
+
+  .dark body {
+    background-color: #09090b;
+    color: #f4f4f5;
+  }
+
+  ::selection {
+    background-color: rgba(99, 102, 241, 0.32);
+  }
+
+  input[type='color']::-webkit-color-swatch-wrapper {
+    padding: 0;
+  }
+  input[type='color']::-webkit-color-swatch {
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    border-radius: 6px;
+  }
+}
+
+@layer components {
+  /* Transparency checkerboard */
+  .checker {
+    background-color: #eef2f7;
+    background-image: linear-gradient(45deg, #d4dce7 25%, transparent 25%),
+      linear-gradient(-45deg, #d4dce7 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #d4dce7 75%),
+      linear-gradient(-45deg, transparent 75%, #d4dce7 75%);
+    background-size: 24px 24px;
+    background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+  }
+
+  .dark .checker {
+    background-color: #0f0f12;
+    background-image: linear-gradient(45deg, #19191e 25%, transparent 25%),
+      linear-gradient(-45deg, #19191e 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #19191e 75%),
+      linear-gradient(-45deg, transparent 75%, #19191e 75%);
+    background-size: 24px 24px;
+    background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+  }
+}
+
+@layer utilities {
+  .panel-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(120, 120, 135, 0.35) transparent;
+  }
+  .panel-scroll::-webkit-scrollbar {
+    width: 8px;
+  }
+  .panel-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .panel-scroll::-webkit-scrollbar-thumb {
+    background: rgba(120, 120, 135, 0.3);
+    border-radius: 9999px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+  .panel-scroll::-webkit-scrollbar-thumb:hover {
+    background: rgba(120, 120, 135, 0.5);
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+}
+
+/* Sliders ------------------------------------------------------------- */
+input[type='range'] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 20px;
+  background: transparent;
+}
+
+input[type='range']::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 9999px;
+  background: linear-gradient(
+    to right,
+    #6366f1 0%,
+    #8b5cf6 var(--fill, 0%),
+    rgba(113, 113, 122, 0.24) var(--fill, 0%),
+    rgba(113, 113, 122, 0.24) 100%
+  );
+}
+
+input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  margin-top: -5px;
+  border-radius: 9999px;
+  background: #ffffff;
+  border: 3px solid #6366f1;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+  cursor: pointer;
+  transition: transform 120ms ease;
+}
+
+input[type='range']::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+}
+
+.dark input[type='range']::-webkit-slider-thumb {
+  background: #18181b;
+  border-color: #818cf8;
+}
+
+input[type='range']::-moz-range-track {
+  height: 6px;
+  border-radius: 9999px;
+  background: rgba(113, 113, 122, 0.24);
+}
+
+input[type='range']::-moz-range-progress {
+  height: 6px;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #6366f1, #8b5cf6);
+}
+
+input[type='range']::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: #ffffff;
+  border: 3px solid #6366f1;
+  cursor: pointer;
+}
+
+.dark input[type='range']::-moz-range-thumb {
+  background: #18181b;
+  border-color: #818cf8;
+}
+
+/* Number inputs ------------------------------------------------------- */
+input[type='number']::-webkit-outer-spin-button,
+input[type='number']::-webkit-inner-spin-button {
+  opacity: 0.35;
+}

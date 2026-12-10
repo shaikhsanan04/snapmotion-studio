@@ -55,6 +55,8 @@ Requires Node 18+ and a Chromium-based browser (Chrome/Edge) for the best export
 ```
 src/
   App.tsx                  state, playback, sound cues, layout
+  info.ts                  tiny script for the static content pages
+  partials/                shared site header + footer injected into every page
   types.ts                 shared config + frame contracts
   lib/
     math.ts                easing, windows, seeded PRNG
@@ -69,6 +71,29 @@ src/
     usePlayback.ts         rAF clock
     useExporter.ts         WebM / MP4 / PNG export
   components/              UI panels and stage
+public/                    favicon, robots.txt, sitemap.xml, og-image.png
+about/ contact/ privacy/   static content pages (multi-page Vite build)
+terms/ cookies/ disclaimer/
+404.html                   not-found page for static hosts
 ```
 
 Adding a graphic: create a renderer in `src/canvas/templates/`, register it in `src/canvas/index.ts`, add a `TemplateId`, defaults, fields, metadata and a sound cue in `src/lib/presets.ts`.
+
+## Content pages and SEO
+
+The site is built as a multi-page Vite app (`appType: 'mpa'`). Every static page is a real HTML document with its own title, meta description, canonical URL, Open Graph tags and JSON-LD, so crawlers see the content even with JavaScript disabled. The home page also contains the crawlable guide, template list, FAQ and export notes outside the React root.
+
+- Shared header and footer live in `src/partials/` and are injected at build time by the `sitePartials()` plugin in `vite.config.ts`.
+- `/about/`, `/contact/`, `/privacy/`, `/terms/`, `/cookies/` and `/disclaimer/` are the pages required for AdSense review; `404.html` is picked up automatically by Netlify, Cloudflare Pages and GitHub Pages.
+- `src/info.ts` handles the current year, the active nav item and the contact form (which composes a `mailto:` draft — there is no backend).
+- Deep links such as `/?template=lowerThird` open a template directly and then clean the query string from the address bar.
+
+### Before you deploy
+
+1. Set your real domain when building — `$env:SITE_URL="https://your-domain.com"; npm run build` in PowerShell, or `SITE_URL=https://your-domain.com npm run build` elsewhere — or edit the fallback in `vite.config.ts`. Every canonical tag, Open Graph URL, `robots.txt` and `sitemap.xml` is generated from that one value.
+2. Replace `sananblog007@gmail.com` in `contact/index.html`, the legal pages and `src/info.ts` with the inbox you actually monitor.
+3. Confirm the cookie/analytics/advertising wording once Google Analytics and AdSense are live, and publish a consent message for EEA/UK visitors from AdSense.
+4. Submit `sitemap.xml` in Google Search Console after the first deploy.
+
+Nothing else needs a server: the build output in `dist/` is completely static.
+

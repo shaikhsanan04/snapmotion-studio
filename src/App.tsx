@@ -21,12 +21,15 @@ import type { BgMode, Config, Resolution, TemplateId } from './types';
 
 const STORAGE_KEY = 'snapmotion.config.v2';
 
+const isTemplateId = (value: unknown): value is TemplateId =>
+  typeof value === 'string' && Object.prototype.hasOwnProperty.call(TEMPLATES, value);
+
 function loadConfig(): Config {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<Config>;
-      if (parsed.template && TEMPLATES[parsed.template]) {
+      if (isTemplateId(parsed.template)) {
         return { ...BASE_CONFIG, ...parsed } as Config;
       }
     }
@@ -61,6 +64,22 @@ export default function App() {
   }, []);
 
   useEffect(() => () => window.clearTimeout(toastTimer.current), []);
+
+  // Deep links such as /?template=lowerThird open that template directly.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const requested = params.get('template');
+    if (!isTemplateId(requested)) return;
+
+    setConfig((current) => buildConfig(requested, current));
+    params.delete('template');
+    const query = params.toString();
+    window.history.replaceState(
+      null,
+      '',
+      `${window.location.pathname}${query ? `?${query}` : ''}${window.location.hash}`
+    );
+  }, []);
 
   // -------------------------------------------------------------------------
   // Export
@@ -274,6 +293,7 @@ export default function App() {
 
   return (
     <div
+      id="studio"
       className="min-h-screen bg-zinc-50 text-zinc-900 transition-colors duration-200 dark:bg-zinc-950 dark:text-zinc-100"
       onPointerDown={() => soundEngine.init()}
     >
@@ -304,6 +324,27 @@ export default function App() {
             </span>
             <span className="hidden truncate text-[10.5px] text-zinc-400 lg:block">{activeMeta.description}</span>
           </div>
+
+          <nav aria-label="Site" className="hidden shrink-0 items-center gap-0.5 lg:flex">
+            <a
+              href="/#learn-more"
+              className="rounded-lg px-2 py-1.5 text-[11px] font-semibold text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-white"
+            >
+              Guide
+            </a>
+            <a
+              href="/about/"
+              className="rounded-lg px-2 py-1.5 text-[11px] font-semibold text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-white"
+            >
+              About
+            </a>
+            <a
+              href="/contact/"
+              className="rounded-lg px-2 py-1.5 text-[11px] font-semibold text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-white"
+            >
+              Contact
+            </a>
+          </nav>
 
           <div className="ml-auto flex items-center gap-2">
             <select

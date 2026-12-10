@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#09090b" />
+    <title>About SnapMotion Studio — Who Makes It and Why</title>
+    <meta
+      name="description"
+      content="SnapMotion Studio is an independent, creator-built motion graphics maker. Learn how the studio works, what it does with your files, and how the project is funded."
+    />
+    <link rel="canonical" href="__SITE_URL__/about/" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="SnapMotion Studio" />
+    <meta property="og:title" content="About SnapMotion Studio — Who Makes It and Why" />
+    <meta
+      property="og:description"
+      content="An independent, creator-built motion graphics maker that runs entirely in your browser. No accounts, no uploads, no watermarks."
+    />
+    <meta property="og:url" content="__SITE_URL__/about/" />
+    <meta property="og:image" content="__SITE_URL__/og-image.png" />
+    <meta property="og:image:alt" content="SnapMotion Studio motion graphics examples on a dark background" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="About SnapMotion Studio" />
+    <meta
+      name="twitter:description"
+      content="An independent, creator-built motion graphics maker that runs entirely in your browser."
+    />
+    <meta name="twitter:image" content="__SITE_URL__/og-image.png" />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "AboutPage",
+            "@id": "__SITE_URL__/about/#page",
+            "url": "__SITE_URL__/about/",
+            "name": "About SnapMotion Studio",
+            "description": "Who builds SnapMotion Studio, how the browser-based motion graphics maker works, and what happens to your files.",
+            "isPartOf": { "@id": "__SITE_URL__/#website" },
+            "about": { "@id": "__SITE_URL__/#app" }
+          },
+          {
+            "@type": "BreadcrumbList",
+            "@id": "__SITE_URL__/about/#breadcrumb",
+            "itemListElement": [
+              { "@type": "ListItem", "position": 1, "name": "Studio", "item": "__SITE_URL__/" },
+              { "@type": "ListItem", "position": 2, "name": "About", "item": "__SITE_URL__/about/" }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body class="bg-zinc-950">
+    <!--SITE_HEADER-->
+
+    <main>
+      <div class="relative overflow-hidden border-b border-zinc-800/70">
+        <div
+          class="pointer-events-none absolute -top-40 left-1/2 h-72 w-[42rem] -translate-x-1/2 rounded-full bg-indigo-600/20 blur-3xl"
+          aria-hidden="true"
+        ></div>
+        <div class="relative mx-auto max-w-3xl px-4 py-14 sm:py-16">
+          <nav aria-label="Breadcrumb" class="text-[11px] text-zinc-400">
+            <ol class="flex items-center gap-1.5">
+              <li><a href="/" class="transition-colors hover:text-zinc-300">Studio</a></li>
+              <li aria-hidden="true">/</li>
+              <li><span class="text-zinc-300">About</span></li>
+            </ol>
+          </nav>
+          <h1 class="mt-4 text-3xl font-black leading-tight tracking-tight text-white sm:text-4xl">
+            About SnapMotion Studio
+          </h1>
+          <p class="mt-3 max-w-2xl text-[14px] leading-7 text-zinc-400">
+            SnapMotion Studio is a free, browser-based motion graphics maker for creators. It exists because
+            adding a clean subscribe button, lower third or like animation should not require a subscription
+            to professional editing software.
+          </p>
+          <p class="mt-4 text-[11px] text-zinc-400">Last updated: 10 December 2026</p>
+        </div>
+      </div>
+
+      <article class="legal-prose mx-auto max-w-3xl px-4 pb-16 pt-2">
+        <h2>What this site is</h2>
+        <p>
+          SnapMotion Studio is an online editor for short, loopable motion graphics that sit on top of video.
+          You pick a template, type your own text, choose colours and timing, then download the result as a
+          transparent video or a still frame. The graphics are designed for the places social video actually
+          lives: YouTube videos and Shorts, Instagram Reels, TikTok, podcasts, livestreams and client edits.
+        </p>
+        <p>
+          The library covers the calls to action creators use every day — an animated YouTube subscribe button
+          with a cursor click and ringing bell, an Instagram follow card, a combined subscribe badge, a social
+          action bar, a like burst, a follower counter, a notification toast, a comment thread, a kinetic
+          headline, a lower third and a now-playing music badge. Each one is a real animation rendered on an
+          HTML canvas, not a pre-recorded clip, so every colour, string and image can be changed before export.
+        </p>
+
+        <h2>Why it was built</h2>
+        <p>
+          Most subscribe-button animations floating around the internet are either watermarked, locked behind a
+          sign-up, or shipped as flat green-screen footage that has to be keyed in an editor. Meanwhile the
+          tools that do it properly are priced for studios, not for someone cutting a single YouTube video on a
+          laptop.
+        </p>
+        <p>
+          SnapMotion started as a single canvas component that drew a subscribe card. It grew into a small
+          studio with a template gallery, content controls, palettes, playback and an export panel. The goal has
+          stayed the same: open a page, make a graphic, download it in a couple of minutes, and never hand over
+          an email address or a file upload to do it.
+        </p>
+
+        <h2>How the rendering works</h2>
+        <p>
+          Every preview frame is drawn in the browser with the Canvas 2D API, scaled from a logical 1280×720
+          stage so text and spacing stay proportional at 720p and 1080p. Playback runs on
+          <code>requestAnimationFrame</code>; exports record the same canvas with <code>MediaRecorder</code> in
+          real time, which means what you preview is what you download.
+        </p>
+        <ul>
+          <li>
+            <strong>Transparent WebM</strong> — recorded with an alpha channel in Chrome and Edge, giving a true
+            transparent overlay for editors that support VP9 alpha.
+          </li>
+          <li>
+            <strong>Chroma-key MP4</strong> — the animation is drawn on a flat green or magenta background so it
+            can be keyed in any editor, including ones that ignore WebM transparency.
+          </li>
+          <li>
+            <strong>PNG poster</strong> — a single high-resolution still, useful for thumbnails, end screens and
+            documentation.
+          </li>
+        </ul>
+        <p>
+          Particles, wipes and stagger timings come from a seeded random generator, so a frame renders
+          identically every time you play it and every time you export it. Nothing about the output depends on
+          frame timing luck or on a remote render farm.
+        </p>
+
+        <h2>Your files stay on your device</h2>
+        <p>
+          There is no account system and no upload endpoint. Profile pictures you choose are read locally with
+          the File API and drawn straight into the canvas; text and settings never leave the page. The only
+          thing the site stores is your last configuration, saved in your own browser's
+          <code>localStorage</code> so a refresh does not wipe your work.
+        </p>
+        <p>
+          The site does load web fonts from Google Fonts and may use analytics or advertising services that set
+          cookies. Those requests are described in the <a href="/privacy/">Privacy Policy</a> and
+          <a href="/cookies/">Cookie Policy</a>.
+        </p>
+
+        <h2>What it costs</h2>
+        <p>
+          Nothing. Every template, colour control and export option is available without payment, an account or
+          a watermark. There are no export credits and no resolution paywall. The project is funded by
+          unobtrusive advertising on the informational pages of the site, which is why you may see ads while
+          reading this page but never inside the editor or on your exported video.
+        </p>
+
+        <h2>Who runs it</h2>
+        <p>
+          SnapMotion Studio is an independent project built and maintained by a small team of creators and
+          front-end developers. It is not affiliated with YouTube, Google, Instagram, Meta, TikTok, CapCut,
+          Adobe, Blackmagic Design or Apple, and it does not claim any of their trademarks. Platform names are
+          used only to describe where an export can be used.
+        </p>
+        <p>
+          Feature requests, bug reports and licensing questions are all welcome through the
+          <a href="/contact/">contact page</a>. If a template saves you time on a video, saying hello is the best
+          thanks.
+        </p>
+
+        <div
+          class="mt-10 flex flex-col gap-3 rounded-2xl border border-indigo-500/25 bg-indigo-500/[0.07] p-5 sm:flex-row sm:items-center sm:justify-between"
+        >
+          <div>
+            <p class="text-[13.5px] font-bold text-white">Try it without signing up</p>
+            <p class="mt-1 text-[12.5px] leading-6 text-zinc-400">
+              The full template library and every export format are unlocked.
+            </p>
+          </div>
+          <a
+            href="/#studio"
+            class="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2.5 text-[12px] font-bold text-white no-underline shadow-lg shadow-indigo-600/25 transition-transform hover:scale-[1.02] hover:text-white hover:no-underline"
+          >
+            Open the studio
+          </a>
+        </div>
+      </article>
+    </main>
+
+    <!--SITE_FOOTER-->
+    <script type="module" src="/src/info.ts"></script>
+  </body>
+</html>

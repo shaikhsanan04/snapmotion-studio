@@ -1,11 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Moon, Sparkles, Sun } from 'lucide-react';
 import { Stage } from './components/Stage';
-import { TemplateGallery } from './components/TemplateGallery';
+import { TemplateBar } from './components/TemplateBar';
 import { ContentPanel } from './components/ContentPanel';
 import { StylePanel } from './components/StylePanel';
 import { ExportPanel } from './components/ExportPanel';
-import { Panel } from './components/ui';
 import { renderFrame } from './canvas';
 import {
   BASE_CONFIG,
@@ -372,59 +371,59 @@ export default function App() {
       </header>
 
       {/* Workspace */}
-      <main className="mx-auto grid w-full max-w-[1760px] grid-cols-1 gap-3 p-3 lg:p-4 min-[1120px]:grid-cols-[300px_minmax(0,1fr)_320px] 2xl:grid-cols-[320px_minmax(0,1fr)_340px]">
-        {/* Left rail */}
-        <aside className="order-2 flex flex-col gap-3 pb-8 min-[1120px]:order-1 min-[1120px]:max-h-[calc(100vh-11.5rem)] min-[1120px]:overflow-y-auto min-[1120px]:pr-0.5 panel-scroll rail-mask">
-          <Panel title="Graphics" bodyClassName="p-2">
-            <TemplateGallery active={config.template} onSelect={handleSelectTemplate} />
-          </Panel>
+      <main className="mx-auto w-full max-w-[1760px] p-3 lg:p-4">
+        <TemplateBar active={config.template} onSelect={handleSelectTemplate} />
 
-          <ContentPanel
-            config={config}
-            patch={patch}
-            avatarUrl={avatarUrl}
-            onAvatarFile={handleAvatarFile}
-            onRemoveAvatar={() => setAvatarUrl(null)}
-            onReset={handleReset}
-          />
-        </aside>
+        <div className="mt-3 grid grid-cols-1 gap-3 min-[1120px]:grid-cols-[300px_minmax(0,1fr)_320px] 2xl:grid-cols-[320px_minmax(0,1fr)_340px]">
+          {/* Left rail */}
+          <aside className="order-2 flex flex-col gap-3 pb-8 min-[1120px]:order-1 min-[1120px]:max-h-[calc(100vh-15rem)] min-[1120px]:overflow-y-auto min-[1120px]:pr-0.5 panel-scroll rail-mask">
+            <ContentPanel
+              config={config}
+              patch={patch}
+              avatarUrl={avatarUrl}
+              onAvatarFile={handleAvatarFile}
+              onRemoveAvatar={() => setAvatarUrl(null)}
+              onReset={handleReset}
+            />
+          </aside>
 
-        {/* Center stage */}
-        <section className="order-1 flex min-w-0 flex-col gap-3 min-[1120px]:order-2">
-          <Stage
-            canvasRef={previewRef}
-            bgMode={bgMode}
-            onBgModeChange={setBgMode}
-            playing={playing}
-            onToggle={handleToggle}
-            onReplay={handleReplay}
-            time={time}
-            duration={duration}
-            onSeek={seek}
-            soundPreset={config.soundPreset}
-            onSoundPreset={(preset) => {
-              soundEngine.init();
-              patch({ soundPreset: preset });
-            }}
-            exporting={exporting}
-            progress={progress}
-            progressLabel={label}
-            onAvatarFile={handleAvatarFile}
-          />
-        </section>
+          {/* Center stage */}
+          <section className="order-1 flex min-w-0 flex-col gap-3 min-[1120px]:order-2">
+            <Stage
+              canvasRef={previewRef}
+              bgMode={bgMode}
+              onBgModeChange={setBgMode}
+              playing={playing}
+              onToggle={handleToggle}
+              onReplay={handleReplay}
+              time={time}
+              duration={duration}
+              onSeek={seek}
+              soundPreset={config.soundPreset}
+              onSoundPreset={(preset) => {
+                soundEngine.init();
+                patch({ soundPreset: preset });
+              }}
+              exporting={exporting}
+              progress={progress}
+              progressLabel={label}
+              onAvatarFile={handleAvatarFile}
+            />
+          </section>
 
-        {/* Right rail */}
-        <aside className="order-3 flex flex-col gap-3 pb-8 min-[1120px]:max-h-[calc(100vh-11.5rem)] min-[1120px]:overflow-y-auto min-[1120px]:pl-0.5 panel-scroll rail-mask">
-          <StylePanel config={config} patch={patch} />
-          <ExportPanel
-            exporting={exporting}
-            progress={progress}
-            label={label}
-            bgMode={bgMode}
-            onExport={exportVideo}
-            onPng={exportPng}
-          />
-        </aside>
+          {/* Right rail */}
+          <aside className="order-3 flex flex-col gap-3 pb-8 min-[1120px]:max-h-[calc(100vh-15rem)] min-[1120px]:overflow-y-auto min-[1120px]:pl-0.5 panel-scroll rail-mask">
+            <StylePanel config={config} patch={patch} />
+            <ExportPanel
+              exporting={exporting}
+              progress={progress}
+              label={label}
+              bgMode={bgMode}
+              onExport={exportVideo}
+              onPng={exportPng}
+            />
+          </aside>
+        </div>
       </main>
 
       {/* Toast */}

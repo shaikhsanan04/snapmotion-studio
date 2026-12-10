@@ -34,44 +34,12 @@ function markActiveNav() {
 }
 
 /**
- * Contact form without a backend: composes a mailto: draft from the fields.
- * Nothing is submitted anywhere; the visitor's own mail client takes over.
+ * Contact page: the email address is a plain mailto link, so there is no form
+ * handler and nothing to submit.
  */
-function initMailtoForms() {
-  document.querySelectorAll<HTMLFormElement>('form[data-mailto]').forEach((form) => {
-    form.addEventListener('submit', (event) => {
-      event.preventDefault();
-
-      const email = form.dataset.email ?? '';
-      const status = form.querySelector<HTMLElement>('[data-mailto-status]');
-      if (!email) return;
-
-      const data = new FormData(form);
-      const name = String(data.get('name') ?? '').trim();
-      const replyTo = String(data.get('email') ?? '').trim();
-      const topic = String(data.get('topic') ?? 'Website enquiry').trim();
-      const message = String(data.get('message') ?? '').trim();
-
-      const subject = `[SnapMotion] ${topic}${name ? ` — ${name}` : ''}`;
-      const body = [message, '', '—', name ? `From: ${name}` : '', replyTo ? `Reply to: ${replyTo}` : '']
-        .filter(Boolean)
-        .join('\n');
-
-      const href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-
-      if (status) {
-        status.textContent = 'Opening your email app… If nothing happens, copy the address below.';
-      }
-
-      window.location.href = href;
-    });
-  });
-}
-
 function init() {
   currentYear();
   markActiveNav();
-  initMailtoForms();
 }
 
 if (document.readyState === 'loading') {

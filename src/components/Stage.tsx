@@ -201,9 +201,6 @@ export function Stage({
                   <option value="mute">SFX · Muted</option>
                 </select>
               </div>
-              <kbd className="hidden rounded-[4px] border border-hairline bg-canvas px-1.5 py-0.5 font-mono text-[9px] font-medium uppercase tracking-[0.1em] text-faint sm:inline-block">
-                Space
-              </kbd>
             </div>
           </div>
 

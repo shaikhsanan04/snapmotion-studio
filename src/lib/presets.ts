@@ -119,7 +119,7 @@ export const TEMPLATES: Record<TemplateId, TemplateMeta> = {
     label: 'Follower Counter',
     short: 'Counter',
     group: 'Engagement',
-    description: 'An odometer count-up with a growth sparkline and avatar cluster for milestones.',
+    description: 'A hero follower count-up with a growth sparkline, verified profile and avatar cluster.',
     icon: 'trending',
     gradient: 'from-emerald-500 to-cyan-500'
   },

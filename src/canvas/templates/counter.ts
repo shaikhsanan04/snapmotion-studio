@@ -1,12 +1,11 @@
 // ============================================================================
-// Template: Follower counter  (odometer count-up + growth sparkline)
+// Template: Follower counter  (hero count-up + sparkline)
 // ============================================================================
 
 import type { FrameArgs } from '../../types';
 import {
   clamp,
   easeInCubic,
-  easeInOutSine,
   easeOutBack,
   easeOutCubic,
   mulberry32,
@@ -19,6 +18,7 @@ import {
   drawIcon,
   drawVerifiedBadge,
   fillRoundedRect,
+  fitFont,
   roundedRectPath,
   setFont,
   shineSweep,
@@ -45,24 +45,37 @@ export function renderFollowerCounter({
   const exitP = easeInCubic(win(p, 0.87, 0.99));
   if (enterP <= 0.001 || exitP >= 0.999) return;
 
-  const cardW = 920 * u;
-  const cardH = 390 * u;
-  const radius = Math.min(Math.max(config.borderRadius, 24) * 1.5 * u, 64 * u);
+  const cardW = 900 * u;
+  const cardH = 424 * u;
+  const padX = 50 * u;
+  const radius = Math.min(Math.max(config.borderRadius * 1.2, 26), 46) * u;
 
   const lift = (1 - Math.min(enterP, 1)) * 60 * u + exitP * 40 * u;
   const scale = 0.94 + 0.06 * Math.min(enterP, 1) - exitP * 0.04;
+
+  const textColor = config.textColor;
+  const subText = config.subTextColor;
+  const accent = config.accentColor;
 
   ctx.save();
   ctx.globalAlpha = clamp(enterP * 2.4, 0, 1) * (1 - exitP);
   ctx.translate(cx, cy + lift);
   ctx.scale(scale, scale);
 
-  // Card
+  // ---------- Ambient accent glow behind the card ----------
+  const glow = ctx.createRadialGradient(0, 0, cardW * 0.08, 0, 0, cardW * 0.62);
+  glow.addColorStop(0, withAlpha(accent, dark ? 0.22 : 0.12));
+  glow.addColorStop(0.55, withAlpha(accent, dark ? 0.07 : 0.05));
+  glow.addColorStop(1, withAlpha(accent, 0));
+  ctx.fillStyle = glow;
+  ctx.fillRect(-cardW * 0.8, -cardH * 0.9, cardW * 1.6, cardH * 1.8);
+
+  // ---------- Card ----------
   ctx.save();
   if (config.shadowIntensity !== 'none') {
-    ctx.shadowColor = config.shadowIntensity === 'deep' ? 'rgba(0,0,0,0.6)' : 'rgba(0,0,0,0.35)';
-    ctx.shadowBlur = (config.shadowIntensity === 'deep' ? 60 : 36) * u;
-    ctx.shadowOffsetY = (config.shadowIntensity === 'deep' ? 24 : 14) * u;
+    ctx.shadowColor = config.shadowIntensity === 'deep' ? 'rgba(0,0,0,0.62)' : 'rgba(0,0,0,0.38)';
+    ctx.shadowBlur = (config.shadowIntensity === 'deep' ? 74 : 46) * u;
+    ctx.shadowOffsetY = (config.shadowIntensity === 'deep' ? 30 : 18) * u;
   }
   fillRoundedRect(ctx, -cardW / 2, -cardH / 2, cardW, cardH, radius, config.cardBg);
   ctx.restore();
@@ -71,55 +84,66 @@ export function renderFollowerCounter({
   roundedRectPath(ctx, -cardW / 2, -cardH / 2, cardW, cardH, radius);
   ctx.clip();
 
-  // Top sheen + accent wash
-  const sheen = ctx.createLinearGradient(0, -cardH / 2, 0, cardH / 2);
-  sheen.addColorStop(0, dark ? 'rgba(255,255,255,0.07)' : 'rgba(255,255,255,0.65)');
-  sheen.addColorStop(0.55, 'rgba(255,255,255,0)');
-  ctx.fillStyle = sheen;
+  // Rich surface: top light, bottom shade, corner accent wash
+  const surface = ctx.createLinearGradient(0, -cardH / 2, 0, cardH / 2);
+  surface.addColorStop(0, dark ? 'rgba(255,255,255,0.05)' : 'rgba(255,255,255,0.9)');
+  surface.addColorStop(0.5, dark ? 'rgba(255,255,255,0)' : 'rgba(255,255,255,0.14)');
+  surface.addColorStop(1, dark ? 'rgba(0,0,0,0.24)' : 'rgba(15,15,20,0.03)');
+  ctx.fillStyle = surface;
   ctx.fillRect(-cardW / 2, -cardH / 2, cardW, cardH);
 
-  const wash = ctx.createRadialGradient(0, cardH * 0.5, 10 * u, 0, cardH * 0.5, cardW * 0.6);
-  wash.addColorStop(0, withAlpha(config.accentColor, 0.14));
-  wash.addColorStop(1, withAlpha(config.accentColor, 0));
-  ctx.fillStyle = wash;
+  const corner = ctx.createRadialGradient(
+    -cardW * 0.34,
+    -cardH * 0.5,
+    0,
+    -cardW * 0.34,
+    -cardH * 0.5,
+    cardW * 0.62
+  );
+  corner.addColorStop(0, withAlpha(accent, dark ? 0.14 : 0.08));
+  corner.addColorStop(0.55, withAlpha(accent, dark ? 0.035 : 0.02));
+  corner.addColorStop(1, withAlpha(accent, 0));
+  ctx.fillStyle = corner;
   ctx.fillRect(-cardW / 2, -cardH / 2, cardW, cardH);
 
-  if (config.showCardBorder !== false) {
-    roundedRectPath(ctx, -cardW / 2 + 0.5, -cardH / 2 + 0.5, cardW - 1, cardH - 1, radius);
-    ctx.strokeStyle = dark ? 'rgba(255,255,255,0.13)' : 'rgba(0,0,0,0.08)';
-    ctx.lineWidth = 1.4 * u;
-    ctx.stroke();
-  }
+  // ---------- Header: avatar, name, handle ----------
+  const headY = -cardH / 2 + 54 * u;
+  const avatarR = 22 * u * partScale(config, 'avatar');
+  const headX = -cardW / 2 + padX;
 
-  // ---------- Header: avatar + name + handle ----------
-  const headY = -cardH / 2 + 58 * u;
-  const avatarR = 26 * u * partScale(config, 'avatar');
-  const headX = -cardW / 2 + 52 * u;
+  const headerIn = easeOutCubic(win(p, 0.03, 0.2));
+  ctx.save();
+  ctx.globalAlpha *= headerIn;
+  ctx.translate(0, (1 - headerIn) * 12 * u);
+
   if (!partHidden(config, 'avatar')) {
     drawAvatar(ctx, headX + avatarR, headY, avatarR, avatar, {
-      colors: [config.accentColor, config.secondaryAccent],
+      colors: [accent, config.secondaryAccent],
       initial: config.primaryText,
-      zoom: config.avatarZoom
+      zoom: config.avatarZoom,
+      ring: { color: withAlpha(accent, dark ? 0.5 : 0.38), width: 1.4 * u }
     });
   }
 
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
-  const nameSize = 22 * u * partScale(config, 'name');
-  const nameX = partHidden(config, 'avatar') ? headX : headX + avatarR * 2 + 16 * u;
-  let nameW = 0;
+  const nameSize = 20.5 * u * partScale(config, 'name');
+  const nameX = partHidden(config, 'avatar') ? headX : headX + avatarR * 2 + 15 * u;
+  const nameY = headY - 10 * u;
 
   if (!partHidden(config, 'name')) {
-    ctx.fillStyle = partColor(config, 'name', config.textColor);
-    setFont(ctx, 'sans', nameSize, 700);
-    ctx.fillText(config.primaryText, nameX, headY - 9 * u, cardW * 0.42);
-    nameW = Math.min(ctx.measureText(config.primaryText).width, cardW * 0.42);
+    ctx.fillStyle = partColor(config, 'name', textColor);
+    setFont(ctx, 'sans', nameSize, 600);
+    const name = config.primaryText;
+    const maxName = cardW * 0.4;
+    ctx.fillText(name, nameX, nameY, maxName);
+    const nameW = Math.min(ctx.measureText(name).width, maxName);
     if (config.showVerified) {
       drawVerifiedBadge(
         ctx,
-        nameX + nameW + 12 * u,
-        headY - 9 * u,
-        9.5 * u * partScale(config, 'badge'),
+        nameX + nameW + 10 * u,
+        nameY - 0.5 * u,
+        8.5 * u * partScale(config, 'badge'),
         'instagram',
         '#3b82f6',
         '#ffffff'
@@ -128,224 +152,231 @@ export function renderFollowerCounter({
   }
 
   if (config.showHandle && !partHidden(config, 'handle')) {
-    ctx.fillStyle = partColor(config, 'handle', config.subTextColor);
-    setFont(ctx, 'sans', 14 * u * partScale(config, 'handle'), 500);
-    ctx.fillText(config.handleText, nameX, headY + 16 * u);
+    ctx.fillStyle = withAlpha(partColor(config, 'handle', subText), 0.9);
+    setFont(ctx, 'sans', 13 * u * partScale(config, 'handle'), 500);
+    ctx.fillText(config.handleText, nameX, headY + 15 * u);
+  }
+  ctx.restore();
+
+  // ---------- Sparkline + bell, sharing the header row ----------
+  const bellX = cardW / 2 - padX - 17 * u;
+  const bellR = 17 * u;
+
+  if (!partHidden(config, 'sparkline')) {
+    const chartScale = partScale(config, 'sparkline');
+    const chartH = 40 * u * chartScale;
+    const chartW = 116 * u * chartScale;
+    const chartRight = bellX - bellR - 16 * u;
+    drawSparkline(
+      ctx,
+      chartRight - chartW,
+      headY - chartH / 2,
+      chartW,
+      chartH,
+      partColor(config, 'sparkline', accent),
+      easeOutCubic(win(p, 0.16, 0.78)),
+      u
+    );
   }
 
   if (config.showBell) {
-    const ringP = win(p, 0.28, 0.56);
-    const angle = ringP > 0 && ringP < 1 ? Math.sin(ringP * Math.PI * 6) * (1 - ringP) * 0.35 : 0;
+    const ringP = win(p, 0.3, 0.58);
+    const angle = ringP > 0 && ringP < 1 ? Math.sin(ringP * Math.PI * 6) * (1 - ringP) * 0.32 : 0;
+
     ctx.save();
-    ctx.translate(cardW / 2 - 56 * u, -cardH / 2 + 54 * u);
+    ctx.translate(bellX, headY);
+    fillRoundedRect(ctx, -bellR, -bellR, bellR * 2, bellR * 2, 11 * u, dark ? 'rgba(255,255,255,0.055)' : 'rgba(15,15,20,0.03)');
+    roundedRectPath(ctx, -bellR + 0.5, -bellR + 0.5, bellR * 2 - 1, bellR * 2 - 1, 11 * u);
+    ctx.strokeStyle = dark ? 'rgba(255,255,255,0.1)' : 'rgba(15,15,20,0.08)';
+    ctx.lineWidth = 1 * u;
+    ctx.stroke();
     ctx.rotate(angle);
-    drawIcon(ctx, 'bell', 0, 0, 22 * u * partScale(config, 'bell'), {
-      color: partColor(config, 'bell', config.subTextColor),
-      lineWidth: 1.8
+    drawIcon(ctx, 'bell', 0, 0.5 * u, 15 * u * partScale(config, 'bell'), {
+      color: withAlpha(partColor(config, 'bell', subText), 0.92),
+      lineWidth: 1.9
     });
     ctx.restore();
   }
 
-  // ---------- Sparkline ----------
-  if (!partHidden(config, 'sparkline')) {
-    const chartW = 150 * u;
-    const chartH = 54 * u;
-    const chartX = cardW / 2 - chartW - 56 * u;
-    const chartY = -cardH / 2 + 42 * u;
-    drawSparkline(
-      ctx,
-      chartX,
-      chartY,
-      chartW,
-      chartH,
-      p,
-      partColor(config, 'sparkline', config.accentColor),
-      easeOutCubic(win(p, 0.2, 0.82))
-    );
-  }
-
-  // ---------- Rolling number ----------
-  const target = Math.max(0, config.countValue);
-  const value = target * easeOutCubic(win(p, 0.14, 0.8));
-  const numberY = 26 * u;
-  const numberScale = partScale(config, 'number');
-  const number = drawOdometer(
-    ctx,
-    0,
-    numberY,
-    132 * u * numberScale,
-    target,
-    value,
-    config,
-    s,
-    partColor(config, 'number', config.textColor),
-    partHidden(config, 'number')
-  );
-
-  if (config.countSuffix.trim() && !partHidden(config, 'number')) {
-    setFont(ctx, 'sans', number.size * 0.34, 800);
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'middle';
-    ctx.fillStyle = withAlpha(partColor(config, 'number', config.textColor), 0.82);
-    ctx.fillText(config.countSuffix.trim(), number.width / 2 + 8 * u, numberY + number.size * 0.22);
-  }
-
-  // Label
+  // ---------- Eyebrow label ----------
+  const labelY = -16 * u;
   if (!partHidden(config, 'followersLabel')) {
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillStyle = partColor(config, 'followersLabel', config.accentColor);
-    setFont(ctx, 'sans', 16 * u * partScale(config, 'followersLabel'), 800);
-    drawTrackedCentered(
+    const labelIn = easeOutCubic(win(p, 0.1, 0.26));
+    ctx.save();
+    ctx.globalAlpha *= labelIn;
+    ctx.translate(0, (1 - labelIn) * 10 * u);
+
+    const labelSize = 11.5 * u * partScale(config, 'followersLabel');
+    const tracking = 4.6 * u * partScale(config, 'followersLabel');
+    const label = partText(config, 'followersLabel', 'FOLLOWERS');
+    setFont(ctx, 'sans', labelSize, 700);
+
+    const chars = Array.from(label);
+    const widths = chars.map((c) => ctx.measureText(c).width);
+    const textW = widths.reduce((a, b) => a + b, 0) + tracking * Math.max(0, chars.length - 1);
+    const dotR = 3 * u;
+    const gap = 10 * u;
+    const totalW = dotR * 2 + gap + textW;
+    const startX = -totalW / 2;
+
+    ctx.fillStyle = partColor(config, 'followersLabel', accent);
+    ctx.beginPath();
+    ctx.arc(startX + dotR, labelY, dotR, 0, Math.PI * 2);
+    ctx.fill();
+    drawTracked(ctx, label, startX + dotR * 2 + gap, labelY, tracking, 'left');
+    ctx.restore();
+  }
+
+  // ---------- Hero number ----------
+  const target = Math.max(0, config.countValue);
+  const value = target * easeOutCubic(win(p, 0.12, 0.8));
+  // Thin-space grouping: a comma at this display size reads as a stray tick,
+  // so the hero number groups its digits with air instead.
+  const shown = Math.round(value).toLocaleString('en-US').replace(/,/g, '\u2009');
+  const numberY = 52 * u;
+  const numberIn = easeOutCubic(win(p, 0.12, 0.3));
+
+  let numberW = 0;
+  let numberSize = 132 * u * partScale(config, 'number');
+  if (!partHidden(config, 'number')) {
+    const maxWidth = cardW - padX * 2 - 30 * u;
+    numberSize = fitFont(
       ctx,
-      partText(config, 'followersLabel', 'FOLLOWERS'),
-      0,
-      numberY + 92 * u,
-      5 * u
+      shown,
+      config.fontStyle,
+      700,
+      numberSize,
+      maxWidth,
+      config.fontStyle === 'serif'
     );
+
+    const numberColor = partColor(config, 'number', textColor);
+    const gradient = ctx.createLinearGradient(0, numberY - numberSize * 0.55, 0, numberY + numberSize * 0.55);
+    gradient.addColorStop(0, dark ? numberColor : withAlpha(numberColor, 0.94));
+    gradient.addColorStop(1, withAlpha(numberColor, dark ? 0.68 : 0.78));
+
+    ctx.save();
+    ctx.globalAlpha *= numberIn;
+    ctx.translate(0, (1 - numberIn) * 16 * u);
+    ctx.shadowColor = dark ? 'rgba(0,0,0,0.5)' : 'rgba(15,15,20,0.07)';
+    ctx.shadowBlur = dark ? 26 * u : 16 * u;
+    ctx.shadowOffsetY = dark ? 7 * u : 4 * u;
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'center';
+
+    const italic = config.fontStyle === 'serif';
+    setFont(ctx, config.fontStyle, numberSize, 700, italic);
+    const chars = Array.from(shown);
+    const widths = chars.map((c) => ctx.measureText(c).width);
+    const tracking = -numberSize * 0.012;
+    const totalW = widths.reduce((a, b) => a + b, 0) + tracking * Math.max(0, chars.length - 1);
+    let cursor = -totalW / 2;
+
+    ctx.fillStyle = gradient;
+    chars.forEach((char, i) => {
+      ctx.fillText(char, cursor + widths[i] / 2, numberY);
+      cursor += widths[i] + tracking;
+    });
+
+    numberW = totalW;
+    ctx.restore();
+
+    const suffix = config.countSuffix.trim();
+    if (suffix) {
+      ctx.save();
+      ctx.globalAlpha *= numberIn;
+      ctx.fillStyle = withAlpha(numberColor, 0.55);
+      setFont(ctx, 'sans', numberSize * 0.28, 600);
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(suffix, numberW / 2 + 12 * u, numberY - numberSize * 0.26);
+      ctx.restore();
+    }
   }
 
   // ---------- Footer ----------
-  const footY = cardH / 2 - 54 * u;
+  const footY = cardH / 2 - 49 * u;
+  const footerIn = easeOutCubic(win(p, 0.2, 0.38));
 
-  // growth pill
+  ctx.save();
+  ctx.globalAlpha *= footerIn;
+  ctx.translate(0, (1 - footerIn) * 10 * u);
+
   const growthText = config.showSubtitle ? config.secondaryText.trim() : '';
   if (growthText && !partHidden(config, 'growth')) {
     const growthScale = partScale(config, 'growth');
     const growthColor = partColor(config, 'growth', '#22c55e');
-    setFont(ctx, 'sans', 15 * u * growthScale, 700);
+    const pillH = 36 * u * growthScale;
+    setFont(ctx, 'sans', 13.5 * u * growthScale, 600);
     const textW = ctx.measureText(growthText).width;
-    const pillW = textW + 56 * u * growthScale;
-    const pillH = 40 * u * growthScale;
-    const pillX = -cardW / 2 + 52 * u;
-    fillRoundedRect(ctx, pillX, footY - pillH / 2, pillW, pillH, pillH / 2, withAlpha(growthColor, 0.14));
+    const pillW = textW + 50 * u * growthScale;
+    const pillX = -cardW / 2 + padX;
+
+    fillRoundedRect(
+      ctx,
+      pillX,
+      footY - pillH / 2,
+      pillW,
+      pillH,
+      pillH / 2,
+      dark ? 'rgba(255,255,255,0.045)' : 'rgba(15,15,20,0.03)'
+    );
     roundedRectPath(ctx, pillX + 0.5, footY - pillH / 2 + 0.5, pillW - 1, pillH - 1, pillH / 2);
-    ctx.strokeStyle = withAlpha(growthColor, 0.3);
+    ctx.strokeStyle = dark ? 'rgba(255,255,255,0.09)' : 'rgba(15,15,20,0.07)';
     ctx.lineWidth = 1 * u;
     ctx.stroke();
 
-    drawIcon(ctx, 'arrowUp', pillX + 26 * u * growthScale, footY, 15 * u * growthScale, {
+    drawIcon(ctx, 'arrowUp', pillX + 19 * u * growthScale, footY, 13 * u * growthScale, {
       color: growthColor,
       lineWidth: 2.4
     });
     ctx.fillStyle = growthColor;
-    setFont(ctx, 'sans', 15 * u * growthScale, 700);
+    setFont(ctx, 'sans', 13.5 * u * growthScale, 600);
     ctx.textAlign = 'left';
-    ctx.fillText(growthText, pillX + 42 * u * growthScale, footY + 1 * u);
+    ctx.fillText(growthText, pillX + 33 * u * growthScale, footY + 0.5 * u);
     ctx.textAlign = 'center';
   }
 
-  // avatar cluster
   if (!partHidden(config, 'cluster')) {
-    const clusterR = 17 * u * partScale(config, 'cluster');
-    const gap = 15 * u * partScale(config, 'cluster');
-    const clusterRight = cardW / 2 - 52 * u;
-    for (let i = 3; i >= 0; i--) {
-      const ax = clusterRight - clusterR - i * gap;
+    const clusterScale = partScale(config, 'cluster');
+    const clusterR = 14.5 * u * clusterScale;
+    const step = 20.5 * u * clusterScale;
+    const clusterRight = cardW / 2 - padX;
+    const clusterLeft = clusterRight - clusterR * 2 - step * 2;
+
+    for (let i = 0; i < 3; i++) {
+      const ax = clusterLeft + clusterR + i * step;
       ctx.save();
       ctx.beginPath();
-      ctx.arc(ax, footY, clusterR + 2.5 * u, 0, Math.PI * 2);
+      ctx.arc(ax, footY, clusterR + 2.6 * u, 0, Math.PI * 2);
       ctx.fillStyle = config.cardBg;
       ctx.fill();
       ctx.restore();
-      drawAvatar(ctx, ax, footY, clusterR, i === 0 ? avatar : null, {
-        colors: i % 2 === 0 ? [config.accentColor, config.secondaryAccent] : [config.secondaryAccent, config.accentColor],
-        initial: ['A', 'M', 'J', 'K'][i % 4],
+      drawAvatar(ctx, ax, footY, clusterR, i === 2 ? avatar : null, {
+        colors: i % 2 === 0 ? [accent, config.secondaryAccent] : [config.secondaryAccent, accent],
+        initial: ['A', 'M', 'J'][i],
         zoom: config.avatarZoom
       });
     }
   }
 
-  shineSweep(ctx, -cardW / 2, -cardH / 2, cardW, cardH, radius, win(p, 0.58, 0.76), dark ? 0.09 : 0.2);
+  ctx.restore();
+
+  if (config.showCardBorder !== false) {
+    const edge = ctx.createLinearGradient(0, -cardH / 2, 0, cardH / 2);
+    edge.addColorStop(0, dark ? 'rgba(255,255,255,0.26)' : 'rgba(255,255,255,0.95)');
+    edge.addColorStop(0.42, dark ? 'rgba(255,255,255,0.07)' : 'rgba(15,15,20,0.04)');
+    edge.addColorStop(1, dark ? 'rgba(255,255,255,0.05)' : 'rgba(15,15,20,0.09)');
+    roundedRectPath(ctx, -cardW / 2 + 0.6, -cardH / 2 + 0.6, cardW - 1.2, cardH - 1.2, radius - 0.6);
+    ctx.strokeStyle = edge;
+    ctx.lineWidth = 1.2 * u;
+    ctx.stroke();
+  }
+
+  shineSweep(ctx, -cardW / 2, -cardH / 2, cardW, cardH, radius, win(p, 0.56, 0.74), dark ? 0.07 : 0.18);
 
   ctx.restore(); // card clip
   ctx.restore();
-}
-
-// ---------------------------------------------------------------------------
-// Odometer
-// ---------------------------------------------------------------------------
-
-function drawOdometer(
-  ctx: CanvasRenderingContext2D,
-  cx: number,
-  cy: number,
-  startSize: number,
-  target: number,
-  value: number,
-  config: FrameArgs['config'],
-  s: number,
-  color: string,
-  hidden: boolean
-): { width: number; size: number } {
-  const finalStr = Math.floor(target).toLocaleString('en-US');
-  const totalDigits = finalStr.replace(/[^0-9]/g, '').length;
-
-  let size = startSize;
-  setFont(ctx, config.fontStyle, size, 800, config.fontStyle === 'serif');
-  const maxWidth = 760 * s * config.cardScale;
-  const measure = () => {
-    const digitW = Math.max(...Array.from('0123456789').map((d) => ctx.measureText(d).width));
-    const commaW = ctx.measureText(',').width * 1.1;
-    const total = totalDigits * digitW + (finalStr.length - totalDigits) * commaW;
-    return { digitW, commaW, total };
-  };
-  let metrics = measure();
-  if (metrics.total > maxWidth) {
-    size *= maxWidth / metrics.total;
-    setFont(ctx, config.fontStyle, size, 800, config.fontStyle === 'serif');
-    metrics = measure();
-  }
-
-  if (hidden) return { width: metrics.total, size };
-
-  const gradient = ctx.createLinearGradient(cx, cy - size * 0.55, cx, cy + size * 0.55);
-  gradient.addColorStop(0, color);
-  gradient.addColorStop(1, withAlpha(color, 0.66));
-
-  const cellH = size * 1.12;
-  let x = cx - metrics.total / 2;
-  let digitIndex = 0;
-
-  ctx.save();
-  ctx.textBaseline = 'middle';
-  ctx.textAlign = 'center';
-
-  for (const char of finalStr) {
-    if (char === ',') {
-      ctx.fillStyle = withAlpha(color, 0.55);
-      ctx.fillText(',', x + metrics.commaW / 2, cy + size * 0.12);
-      x += metrics.commaW;
-      continue;
-    }
-
-    const place = Math.pow(10, totalDigits - 1 - digitIndex);
-    const raw = (value / place) % 10;
-    const whole = Math.floor(raw) % 10;
-    const fracRaw = raw - Math.floor(raw);
-    // Hold the digit crisp, then roll quickly on carry (odometer feel).
-    const roll = easeInOutSine(clamp((fracRaw - 0.82) / 0.18));
-    const offset = roll * cellH;
-    const next = (whole + 1) % 10;
-
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(x - 2, cy - cellH / 2, metrics.digitW + 4, cellH);
-    ctx.clip();
-    ctx.fillStyle = gradient;
-    ctx.fillText(String(whole), x + metrics.digitW / 2, cy - offset);
-    if (roll > 0.001) {
-      ctx.fillText(String(next), x + metrics.digitW / 2, cy - offset + cellH);
-    }
-    ctx.restore();
-
-    x += metrics.digitW;
-    digitIndex += 1;
-  }
-
-  ctx.restore();
-
-  return { width: metrics.total, size };
 }
 
 // ---------------------------------------------------------------------------
@@ -358,82 +389,101 @@ function drawSparkline(
   y: number,
   w: number,
   h: number,
-  p: number,
   color: string,
-  progress: number
+  progress: number,
+  u: number
 ) {
+  if (progress <= 0) return;
+
   const rng = mulberry32(771);
-  const points = Array.from({ length: 9 }, (_, i) => ({
-    x: i / 8,
-    y: 0.82 - i * 0.075 + randBetween(rng, -0.1, 0.1)
+  const points = Array.from({ length: 10 }, (_, i) => ({
+    x: i / 9,
+    y: 0.88 - i * 0.066 + randBetween(rng, -0.085, 0.085)
   }));
 
   const count = Math.max(2, Math.ceil(points.length * progress));
   const visible = points.slice(0, count);
+  const px = (pt: { x: number }) => x + pt.x * w;
+  const py = (pt: { y: number }) => y + pt.y * h;
 
   ctx.save();
   ctx.globalAlpha *= clamp(progress * 3, 0, 1);
 
-  // area fill
-  ctx.beginPath();
-  visible.forEach((pt, i) => {
-    const px = x + pt.x * w;
-    const py = y + pt.y * h;
-    if (i === 0) ctx.moveTo(px, py);
-    else ctx.lineTo(px, py);
-  });
-  ctx.lineTo(x + visible[visible.length - 1].x * w, y + h);
-  ctx.lineTo(x, y + h);
+  // Smooth growth curve
+  const trace = () => {
+    ctx.beginPath();
+    ctx.moveTo(px(visible[0]), py(visible[0]));
+    for (let i = 1; i < visible.length; i++) {
+      const prev = visible[i - 1];
+      const cur = visible[i];
+      const mx = (px(prev) + px(cur)) / 2;
+      const my = (py(prev) + py(cur)) / 2;
+      ctx.quadraticCurveTo(px(prev), py(prev), mx, my);
+    }
+    const last = visible[visible.length - 1];
+    ctx.lineTo(px(last), py(last));
+  };
+
+  // Area
+  trace();
+  ctx.lineTo(px(visible[visible.length - 1]), y + h);
+  ctx.lineTo(px(visible[0]), y + h);
   ctx.closePath();
   const fill = ctx.createLinearGradient(0, y, 0, y + h);
-  fill.addColorStop(0, withAlpha(color, 0.3));
+  fill.addColorStop(0, withAlpha(color, 0.22));
   fill.addColorStop(1, withAlpha(color, 0));
   ctx.fillStyle = fill;
   ctx.fill();
 
-  // line
-  ctx.beginPath();
-  visible.forEach((pt, i) => {
-    const px = x + pt.x * w;
-    const py = y + pt.y * h;
-    if (i === 0) ctx.moveTo(px, py);
-    else ctx.lineTo(px, py);
-  });
-  ctx.strokeStyle = color;
-  ctx.lineWidth = 2.4;
+  // Line
+  trace();
+  ctx.strokeStyle = withAlpha(color, 0.92);
+  ctx.lineWidth = 2.2 * u;
   ctx.lineJoin = 'round';
   ctx.lineCap = 'round';
   ctx.stroke();
 
-  // end dot
-  if (progress > 0.98) {
+  // End dot with a soft halo
+  if (progress > 0.94) {
     const last = visible[visible.length - 1];
-    const px = x + last.x * w;
-    const py = y + last.y * h;
+    const halo = ctx.createRadialGradient(px(last), py(last), 0, px(last), py(last), 9 * u);
+    halo.addColorStop(0, withAlpha(color, 0.45));
+    halo.addColorStop(1, withAlpha(color, 0));
+    ctx.fillStyle = halo;
     ctx.beginPath();
-    ctx.arc(px, py, 4, 0, Math.PI * 2);
+    ctx.arc(px(last), py(last), 9 * u, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(px(last), py(last), 3.1 * u, 0, Math.PI * 2);
     ctx.fillStyle = color;
     ctx.fill();
   }
+
   ctx.restore();
 }
 
-function drawTrackedCentered(
+// ---------------------------------------------------------------------------
+// Tracked type
+// ---------------------------------------------------------------------------
+
+function drawTracked(
   ctx: CanvasRenderingContext2D,
   text: string,
-  cx: number,
+  x: number,
   y: number,
-  tracking: number
+  tracking: number,
+  align: 'left' | 'center' | 'right'
 ) {
   const chars = Array.from(text);
   const widths = chars.map((c) => ctx.measureText(c).width);
   const total = widths.reduce((a, b) => a + b, 0) + tracking * Math.max(0, chars.length - 1);
-  let x = cx - total / 2;
-  const prev = ctx.textAlign;
+  let cursor = align === 'center' ? x - total / 2 : align === 'right' ? x - total : x;
+  const previousAlign = ctx.textAlign;
   ctx.textAlign = 'left';
   chars.forEach((c, i) => {
-    ctx.fillText(c, x, y);
-    x += widths[i] + tracking;
+    ctx.fillText(c, cursor, y);
+    cursor += widths[i] + tracking;
   });
-  ctx.textAlign = prev;
+  ctx.textAlign = previousAlign;
+  return total;
 }

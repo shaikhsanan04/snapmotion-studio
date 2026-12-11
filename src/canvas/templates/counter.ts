@@ -229,7 +229,7 @@ export function renderFollowerCounter({
 
   // ---------- Hero number ----------
   const target = Math.max(0, config.countValue);
-  const value = target * easeOutCubic(win(p, 0.12, 0.8));
+  const value = target * easeOutCubic(win(p, 0.12, 0.68));
   // Thin-space grouping: a comma at this display size reads as a stray tick,
   // so the hero number groups its digits with air instead.
   const shown = Math.round(value).toLocaleString('en-US').replace(/,/g, '\u2009');

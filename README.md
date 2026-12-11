@@ -15,6 +15,22 @@ npm run preview  # serve the production build
 
 Requires Node 18+ and a Chromium-based browser (Chrome/Edge) for the best export support.
 
+## Deploy
+
+The site is live on Cloudflare Pages at **https://snapmotion-studio.pages.dev** (project `snapmotion-studio`, production branch `main`).
+
+```bash
+npm run deploy
+```
+
+That runs the production build and uploads `dist/` with Wrangler. You must be logged in first (`npx wrangler login`). `public/_headers` adds security headers and long-lived caching for hashed assets; Cloudflare Pages serves `404.html` automatically.
+
+To connect a custom domain, add it in the Cloudflare Pages dashboard, then rebuild with `SITE_URL` set to that domain so canonicals, Open Graph URLs, `robots.txt` and `sitemap.xml` match:
+
+```powershell
+$env:SITE_URL="https://your-domain.com"; npm run deploy
+```
+
 ## Graphics library
 
 | Group | Preset | Motion |
@@ -38,7 +54,7 @@ Requires Node 18+ and a Chromium-based browser (Chrome/Edge) for the best export
 - **MP4 export** with a green/magenta chroma-key background for editors without alpha support.
 - **PNG poster frame** export at the selected resolution.
 - **Avatar upload** (or drag-and-drop onto the stage) with crop zoom; gradient avatars are generated when empty.
-- **Palette presets**, per-element colour pickers, typography (Inter / Playfair Display / Archivo Black), scale, radius, shadows and particle density.
+- **Palette presets plus an Elements panel** for per-part colour, size, visibility and micro-copy overrides — restyle or hide individual buttons, labels, icons and decorations.
 - **Web Audio sound effects** synthesised at runtime (pop, click, bell, sparkle), synced to the timeline; toggle or mute them.
 - **Persistent settings** in `localStorage`, plus light/dark UI.
 - Keyboard shortcuts: `Space` play/pause, `R` replay.
@@ -85,7 +101,7 @@ The site is built as a multi-page Vite app (`appType: 'mpa'`). Every static page
 
 - Shared header and footer live in `src/partials/` and are injected at build time by the `sitePartials()` plugin in `vite.config.ts`.
 - `/about/`, `/contact/`, `/privacy/`, `/terms/`, `/cookies/` and `/disclaimer/` are the pages required for AdSense review; `404.html` is picked up automatically by Netlify, Cloudflare Pages and GitHub Pages.
-- `src/info.ts` handles the current year, the active nav item and the contact form (which composes a `mailto:` draft — there is no backend).
+- `src/info.ts` handles the current year and the active nav item. The contact page shows a monitored email address and a `mailto:` link; there is no form or backend.
 - Deep links such as `/?template=lowerThird` open a template directly and then clean the query string from the address bar.
 
 ### Before you deploy

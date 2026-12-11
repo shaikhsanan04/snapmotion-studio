@@ -13,7 +13,7 @@ const page = (...parts: string[]) => resolve(root, ...parts);
  * Canonical origin for canonical tags, Open Graph URLs and the sitemap.
  * Override at deploy time with SITE_URL=https://your-domain.com npm run build.
  */
-const SITE_URL = (process.env.SITE_URL ?? 'https://snapmotion.studio').replace(/\/+$/, '');
+const SITE_URL = (process.env.SITE_URL ?? 'https://snapmotion-studio.pages.dev').replace(/\/+$/, '');
 
 const SITEMAP_PAGES = [
   { path: '/', changefreq: 'weekly', priority: '1.0' },

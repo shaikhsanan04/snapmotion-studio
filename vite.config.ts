@@ -72,7 +72,7 @@ function templateLibraryHtml() {
   return `<div class="mt-12 space-y-10">
 ${[...groups]
     .map(
-      ([group, ids]) => `          <div class="border-t border-hairline pt-8 first:border-t-0 first:pt-0">
+      ([group, ids], index) => `          <div class="${index === 0 ? '' : 'border-t border-hairline pt-8'}">
             <div class="flex items-baseline justify-between gap-3">
               <h3 class="font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-mute">${escapeHtml(group)}</h3>
               <span class="font-mono text-[9.5px] uppercase tracking-[0.14em] text-faint">${ids.length} graphics</span>

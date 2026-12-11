@@ -324,11 +324,11 @@ export default function App() {
   return (
     <div
       id="studio"
-      className="min-h-screen bg-canvas text-ink transition-colors duration-200"
+      className="studio-shell bg-canvas text-ink transition-colors duration-200"
       onPointerDown={() => soundEngine.init()}
     >
       {/* Toolbar — sits under the static site header on the home page */}
-      <header className="sticky top-14 z-30 border-b border-hairline bg-canvas/85 backdrop-blur-xl">
+      <header className="sticky top-14 z-30 shrink-0 border-b border-hairline bg-canvas/85 backdrop-blur-xl min-[1120px]:top-0">
         <div className="mx-auto flex h-14 max-w-[1760px] items-center gap-3 px-4 lg:px-6">
           <div className="flex min-w-0 items-center gap-2.5">
             <span className="truncate text-[13px] font-medium text-ink">{activeMeta.label}</span>
@@ -338,6 +338,22 @@ export default function App() {
           </div>
 
           <div className="ml-auto flex shrink-0 items-center gap-2">
+            <div className="mr-1 hidden items-center gap-2 font-mono text-[9px] uppercase tracking-[0.14em] text-mute xl:flex">
+              <span>60 fps</span>
+              <span className="h-3 w-px bg-hairline" aria-hidden="true" />
+              <span>{resolution === '1080p' ? '1920×1080' : '1280×720'}</span>
+              <span className="h-3 w-px bg-hairline" aria-hidden="true" />
+              <span className="text-ink">
+                {bgMode === 'transparent'
+                  ? 'Alpha on'
+                  : bgMode === 'green'
+                    ? 'Key · green'
+                    : bgMode === 'magenta'
+                      ? 'Key · magenta'
+                      : 'Dark plate'}
+              </span>
+            </div>
+
             <select
               value={resolution}
               onChange={(event) => setResolution(event.target.value as Resolution)}
@@ -359,26 +375,15 @@ export default function App() {
             </button>
           </div>
         </div>
-
-        {/* Spec strip */}
-        <div className="border-t border-hairline-soft bg-elevated/50">
-          <div className="mx-auto flex h-8 max-w-[1760px] items-center gap-5 overflow-hidden px-4 font-mono text-[9px] uppercase tracking-[0.16em] text-mute lg:px-6">
-            <span>60 fps</span>
-            <span>{resolution === '1080p' ? '1920×1080' : '1280×720'}</span>
-            <span className="text-ink">
-              {bgMode === 'transparent' ? 'Alpha on' : bgMode === 'green' ? 'Key · green' : bgMode === 'magenta' ? 'Key · magenta' : 'Dark plate'}
-            </span>
-          </div>
-        </div>
       </header>
 
       {/* Workspace */}
-      <main className="mx-auto w-full max-w-[1760px] p-3 lg:p-4">
+      <main className="mx-auto flex min-h-0 w-full max-w-[1760px] flex-1 flex-col p-3 lg:p-4">
         <TemplateBar active={config.template} onSelect={handleSelectTemplate} />
 
-        <div className="mt-3 grid grid-cols-1 gap-3 min-[1120px]:grid-cols-[300px_minmax(0,1fr)_320px] 2xl:grid-cols-[320px_minmax(0,1fr)_340px]">
+        <div className="mt-3 grid min-h-0 flex-1 grid-cols-1 gap-3 min-[1120px]:grid-cols-[300px_minmax(0,1fr)_320px] 2xl:grid-cols-[320px_minmax(0,1fr)_340px]">
           {/* Left rail */}
-          <aside className="order-2 flex flex-col gap-3 pb-8 min-[1120px]:order-1 min-[1120px]:max-h-[calc(100vh-15rem)] min-[1120px]:overflow-y-auto min-[1120px]:pr-0.5 panel-scroll rail-mask">
+          <aside className="order-2 flex min-h-0 flex-col gap-3 pb-8 min-[1120px]:order-1 min-[1120px]:overflow-y-auto min-[1120px]:pb-0 min-[1120px]:pr-0.5 panel-scroll rail-mask">
             <div
               role="group"
               aria-label="Left panel"
@@ -422,7 +427,7 @@ export default function App() {
           </aside>
 
           {/* Center stage */}
-          <section className="order-1 flex min-w-0 flex-col gap-3 min-[1120px]:order-2">
+          <section className="order-1 flex min-h-0 min-w-0 flex-col min-[1120px]:order-2">
             <Stage
               canvasRef={previewRef}
               bgMode={bgMode}
@@ -445,17 +450,21 @@ export default function App() {
             />
           </section>
 
-          {/* Right rail */}
-          <aside className="order-3 flex flex-col gap-3 pb-8 min-[1120px]:max-h-[calc(100vh-15rem)] min-[1120px]:overflow-y-auto min-[1120px]:pl-0.5 panel-scroll rail-mask">
-            <StylePanel config={config} patch={patch} />
-            <ExportPanel
-              exporting={exporting}
-              progress={progress}
-              label={label}
-              bgMode={bgMode}
-              onExport={exportVideo}
-              onPng={exportPng}
-            />
+          {/* Right rail — style scrolls, export stays pinned */}
+          <aside className="order-3 flex min-h-0 flex-col gap-3 pb-8 min-[1120px]:pb-0">
+            <div className="min-h-0 min-[1120px]:flex-1 min-[1120px]:overflow-y-auto min-[1120px]:pr-0.5 panel-scroll rail-mask">
+              <StylePanel config={config} patch={patch} />
+            </div>
+            <div className="shrink-0 min-[1120px]:pl-0.5">
+              <ExportPanel
+                exporting={exporting}
+                progress={progress}
+                label={label}
+                bgMode={bgMode}
+                onExport={exportVideo}
+                onPng={exportPng}
+              />
+            </div>
           </aside>
         </div>
       </main>

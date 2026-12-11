@@ -61,10 +61,10 @@ export function Stage({
   };
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className="overflow-hidden rounded-card border border-hairline bg-elevated">
+    <div className="flex h-full min-h-0 flex-col">
+      <div className="flex h-full min-h-0 flex-col overflow-hidden rounded-card border border-hairline bg-elevated">
         {/* Canvas settings */}
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-hairline px-3 py-2">
+        <div className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 border-b border-hairline px-3 py-1.5">
           <span className="flex items-center gap-1.5 font-mono text-[9.5px] font-medium uppercase tracking-[0.16em] text-mute">
             <Eye className="h-3 w-3" />
             Background
@@ -108,51 +108,47 @@ export function Stage({
           }}
           onDragLeave={() => setDragging(false)}
           onDrop={handleDrop}
-          className={`p-2.5 transition-colors sm:p-3 ${
-            dragging ? 'bg-accent-soft' : 'bg-canvas'
+          className={`relative flex min-h-0 flex-1 items-center justify-center bg-canvas p-3 transition-colors ${
+            dragging ? 'bg-accent-soft' : ''
           }`}
         >
-          <div
-            className={`relative aspect-video w-full overflow-hidden rounded-[8px] border transition-colors ${
+          <canvas
+            ref={canvasRef}
+            width={1280}
+            height={720}
+            className={`block h-auto w-auto max-h-full max-w-full flex-none rounded-[8px] border shadow-[0_18px_50px_-30px_rgba(0,0,0,0.6)] ${
               dragging ? 'border-accent' : 'border-hairline'
             } ${bgMode === 'transparent' ? 'checker' : 'bg-[#09090b]'}`}
-          >
-            <canvas
-              ref={canvasRef}
-              width={1280}
-              height={720}
-              className="block h-full w-full"
-              aria-label="Live motion graphic preview"
-            />
+            aria-label="Live motion graphic preview"
+          />
 
-            {dragging && (
-              <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-canvas/70 backdrop-blur-sm">
-                <span className="rounded-pill border border-hairline bg-ink px-4 py-2 text-[11.5px] font-medium text-canvas shadow-float">
-                  Drop an image to use as the avatar
-                </span>
-              </div>
-            )}
+          {dragging && (
+            <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-canvas/70 backdrop-blur-sm">
+              <span className="rounded-pill border border-hairline bg-ink px-4 py-2 text-[11.5px] font-medium text-canvas shadow-float">
+                Drop an image to use as the avatar
+              </span>
+            </div>
+          )}
 
-            {exporting && (
-              <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-ink/90 p-6 text-canvas backdrop-blur-md">
-                <span className="h-6 w-6 animate-spin rounded-full border-2 border-canvas/25 border-t-canvas" />
-                <p className="text-[13px] font-medium">Rendering {progressLabel}</p>
-                <div className="h-1 w-52 overflow-hidden rounded-full bg-canvas/15">
-                  <div
-                    className="h-full rounded-full bg-canvas transition-all duration-100"
-                    style={{ width: `${progress}%` }}
-                  />
-                </div>
-                <span className="font-mono text-[10px] tabular-nums text-canvas/60">
-                  {progress}% · keep this tab visible
-                </span>
+          {exporting && (
+            <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-ink/90 p-6 text-canvas backdrop-blur-md">
+              <span className="h-6 w-6 animate-spin rounded-full border-2 border-canvas/25 border-t-canvas" />
+              <p className="text-[13px] font-medium">Rendering {progressLabel}</p>
+              <div className="h-1 w-52 overflow-hidden rounded-full bg-canvas/15">
+                <div
+                  className="h-full rounded-full bg-canvas transition-all duration-100"
+                  style={{ width: `${progress}%` }}
+                />
               </div>
-            )}
-          </div>
+              <span className="font-mono text-[10px] tabular-nums text-canvas/60">
+                {progress}% · keep this tab visible
+              </span>
+            </div>
+          )}
         </div>
 
         {/* Playback */}
-        <div className="border-t border-hairline p-3">
+        <div className="shrink-0 border-t border-hairline p-3">
           <div className="flex flex-wrap items-center gap-2.5">
             <button
               type="button"
@@ -182,6 +178,20 @@ export function Stage({
               <span className="text-faint"> / {duration.toFixed(2)}s</span>
             </span>
 
+            <div className="order-last w-full min-[560px]:order-none min-[560px]:min-w-[80px] min-[560px]:flex-1">
+              <input
+                type="range"
+                min={0}
+                max={duration}
+                step={0.01}
+                value={time}
+                onChange={(event) => onSeek(Number(event.target.value))}
+                className="w-full cursor-pointer"
+                style={{ '--fill': `${pct}%` } as CSSProperties}
+                aria-label="Timeline scrubber"
+              />
+            </div>
+
             <div className="ml-auto flex items-center gap-2">
               <div className="flex items-center gap-1.5">
                 {soundPreset === 'mute' ? (
@@ -202,20 +212,6 @@ export function Stage({
                 </select>
               </div>
             </div>
-          </div>
-
-          <div className="mt-2.5">
-            <input
-              type="range"
-              min={0}
-              max={duration}
-              step={0.01}
-              value={time}
-              onChange={(event) => onSeek(Number(event.target.value))}
-              className="w-full cursor-pointer"
-              style={{ '--fill': `${pct}%` } as CSSProperties}
-              aria-label="Timeline scrubber"
-            />
           </div>
         </div>
       </div>

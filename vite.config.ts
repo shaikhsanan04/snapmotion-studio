@@ -69,18 +69,21 @@ function templateLibraryHtml() {
     groups.set(group, ids);
   }
 
-  return `<div class="mt-8 space-y-8">
+  return `<div class="mt-12 space-y-10">
 ${[...groups]
     .map(
-      ([group, ids]) => `          <div>
-            <h3 class="font-mono text-[9.5px] font-medium uppercase tracking-[0.18em] text-mute">${escapeHtml(group)}</h3>
-            <div class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      ([group, ids]) => `          <div class="border-t border-hairline pt-8 first:border-t-0 first:pt-0">
+            <div class="flex items-baseline justify-between gap-3">
+              <h3 class="font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-mute">${escapeHtml(group)}</h3>
+              <span class="font-mono text-[9.5px] uppercase tracking-[0.14em] text-faint">${ids.length} graphics</span>
+            </div>
+            <div class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
 ${ids
   .map((id) => {
     const meta = TEMPLATES[id];
     return `              <a href="/?template=${id}" class="group flex flex-col rounded-card border border-hairline bg-elevated p-5 transition-colors hover:border-faint">
                 <h4 class="text-[13.5px] font-semibold text-ink">${escapeHtml(meta.label)}</h4>
-                <p class="mt-2 text-[12.5px] leading-6 text-body">${escapeHtml(meta.description)}</p>
+                <p class="mt-2.5 text-[12.5px] leading-6 text-body">${escapeHtml(meta.description)}</p>
               </a>`;
   })
   .join('\n')}

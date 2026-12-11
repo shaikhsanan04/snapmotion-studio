@@ -6,6 +6,7 @@ import type {
   Config,
   FieldSlot,
   PalettePreset,
+  PartDef,
   TemplateId,
   TemplateMeta
 } from '../types';
@@ -14,6 +15,8 @@ export const BASE_DURATION = 4;
 
 export const BASE_CONFIG: Config = {
   template: 'subscribe-youtube',
+
+  parts: {},
 
   primaryText: 'Your Name Here',
   handleText: '@yourhandle',
@@ -599,6 +602,131 @@ export const TEMPLATE_TOGGLES: Record<TemplateId, Array<'verified' | 'bell' | 'c
   kinetic: ['verified'],
   lowerThird: ['verified'],
   vinyl: []
+};
+
+// ---------------------------------------------------------------------------
+// Per-element customization
+// ---------------------------------------------------------------------------
+// Every template exposes the parts it is built from. The Elements panel renders
+// this list, and renderers read the matching overrides via src/canvas/parts.ts.
+
+export const TEMPLATE_PARTS: Record<TemplateId, PartDef[]> = {
+  'subscribe-youtube': [
+    { id: 'name', label: 'Creator name', group: 'Text', colorKey: 'textColor' },
+    { id: 'subtitle', label: 'Handle & stats line', group: 'Text', colorKey: 'subTextColor' },
+    { id: 'buttonLabel', label: 'Button label', group: 'Text', defaultColor: '#ffffff' },
+    { id: 'avatar', label: 'Avatar', group: 'Media' },
+    { id: 'button', label: 'Button fill', group: 'Controls', colorKey: 'accentColor' },
+    { id: 'bell', label: 'Notification bell', group: 'Controls', colorKey: 'subTextColor', toggleKey: 'showBell' },
+    { id: 'badge', label: 'Verified badge', group: 'Controls', toggleKey: 'showVerified' },
+    { id: 'cursor', label: 'Animated cursor', group: 'Controls', toggleKey: 'showCursor' }
+  ],
+  'subscribe-instagram': [
+    { id: 'name', label: 'Profile name', group: 'Text', colorKey: 'textColor' },
+    { id: 'subtitle', label: 'Handle & stats line', group: 'Text', colorKey: 'subTextColor' },
+    { id: 'buttonLabel', label: 'Button label', group: 'Text', defaultColor: '#ffffff' },
+    { id: 'avatar', label: 'Avatar', group: 'Media' },
+    { id: 'button', label: 'Button fill', group: 'Controls', colorKey: 'accentColor' },
+    { id: 'bell', label: 'Notification bell', group: 'Controls', colorKey: 'subTextColor', toggleKey: 'showBell' },
+    { id: 'badge', label: 'Verified badge', group: 'Controls', toggleKey: 'showVerified' },
+    { id: 'cursor', label: 'Animated cursor', group: 'Controls', toggleKey: 'showCursor' }
+  ],
+  'subscribe-combo': [
+    { id: 'name', label: 'Creator name', group: 'Text', colorKey: 'textColor' },
+    { id: 'subtitle', label: 'Handle & stats line', group: 'Text', colorKey: 'subTextColor' },
+    { id: 'buttonLabel', label: 'Button label', group: 'Text', defaultColor: '#ffffff' },
+    { id: 'avatar', label: 'Avatar', group: 'Media' },
+    { id: 'button', label: 'Button fill', group: 'Controls', colorKey: 'accentColor' },
+    { id: 'bell', label: 'Notification bell', group: 'Controls', colorKey: 'subTextColor', toggleKey: 'showBell' },
+    { id: 'badge', label: 'Verified badge', group: 'Controls', toggleKey: 'showVerified' },
+    { id: 'cursor', label: 'Animated cursor', group: 'Controls', toggleKey: 'showCursor' }
+  ],
+  actions: [
+    { id: 'headline', label: 'Headline', group: 'Text', colorKey: 'subTextColor' },
+    { id: 'like', label: 'Like button', group: 'Text', colorKey: 'textColor', textDefault: 'LIKE' },
+    { id: 'comment', label: 'Comment button', group: 'Text', colorKey: 'textColor', textDefault: 'COMMENT' },
+    { id: 'share', label: 'Share button', group: 'Text', colorKey: 'textColor', textDefault: 'SHARE' },
+    { id: 'save', label: 'Save button', group: 'Text', colorKey: 'textColor', textDefault: 'SAVE' },
+    { id: 'footer', label: 'Handle & followers', group: 'Text', colorKey: 'subTextColor' },
+    { id: 'particles', label: 'Click particles', group: 'Details', colorKey: 'accentColor' },
+    { id: 'bell', label: 'Notification bell', group: 'Controls', colorKey: 'subTextColor', toggleKey: 'showBell' },
+    { id: 'cursor', label: 'Animated cursor', group: 'Controls', toggleKey: 'showCursor' }
+  ],
+  likeBurst: [
+    { id: 'handle', label: 'Handle pill', group: 'Text', colorKey: 'subTextColor' },
+    { id: 'count', label: 'Like count', group: 'Text', colorKey: 'textColor' },
+    { id: 'likesLabel', label: 'Count label', group: 'Text', colorKey: 'accentColor', textDefault: 'LIKES' },
+    { id: 'caption', label: 'Caption', group: 'Text', colorKey: 'subTextColor' },
+    { id: 'heart', label: 'Heart', group: 'Controls', colorKey: 'accentColor' },
+    { id: 'particles', label: 'Confetti & sparkles', group: 'Details', colorKey: 'accentColor' }
+  ],
+  counter: [
+    { id: 'name', label: 'Profile name', group: 'Text', colorKey: 'textColor' },
+    { id: 'handle', label: 'Handle', group: 'Text', colorKey: 'subTextColor' },
+    { id: 'number', label: 'Count-up number', group: 'Text', colorKey: 'textColor' },
+    {
+      id: 'followersLabel',
+      label: 'Number label',
+      group: 'Text',
+      colorKey: 'accentColor',
+      textDefault: 'FOLLOWERS'
+    },
+    { id: 'growth', label: 'Growth pill', group: 'Text', defaultColor: '#22c55e' },
+    { id: 'avatar', label: 'Avatar', group: 'Media' },
+    { id: 'cluster', label: 'Avatar cluster', group: 'Media' },
+    { id: 'sparkline', label: 'Growth sparkline', group: 'Details', colorKey: 'accentColor' },
+    { id: 'badge', label: 'Verified badge', group: 'Controls', toggleKey: 'showVerified' },
+    { id: 'bell', label: 'Notification bell', group: 'Controls', colorKey: 'subTextColor', toggleKey: 'showBell' }
+  ],
+  notification: [
+    { id: 'appName', label: 'App name', group: 'Text', colorKey: 'subTextColor' },
+    { id: 'timestamp', label: 'Timestamp', group: 'Text', colorKey: 'subTextColor', textDefault: 'now' },
+    { id: 'name', label: 'Sender name', group: 'Text', colorKey: 'textColor' },
+    { id: 'message', label: 'Message', group: 'Text', colorKey: 'subTextColor' },
+    { id: 'buttonLabel', label: 'Button label', group: 'Text', defaultColor: '#ffffff' },
+    { id: 'appIcon', label: 'App icon', group: 'Media', colorKey: 'accentColor' },
+    { id: 'button', label: 'Follow-back button', group: 'Controls', colorKey: 'accentColor' },
+    { id: 'unreadDot', label: 'Unread dot', group: 'Details', defaultColor: '#ef4444' },
+    { id: 'cursor', label: 'Animated cursor', group: 'Controls', toggleKey: 'showCursor' }
+  ],
+  comment: [
+    { id: 'name', label: 'Sender name', group: 'Text', colorKey: 'textColor' },
+    { id: 'timestamp', label: 'Timestamp', group: 'Text', colorKey: 'subTextColor', textDefault: 'now' },
+    { id: 'message', label: 'Comment text', group: 'Text', colorKey: 'textColor' },
+    { id: 'replyText', label: 'Reply text', group: 'Text', defaultColor: '#ffffff' },
+    { id: 'seen', label: 'Seen status', group: 'Text', colorKey: 'subTextColor', textDefault: 'Seen just now' },
+    { id: 'avatar', label: 'Avatar', group: 'Media' },
+    { id: 'reaction', label: 'Heart reaction', group: 'Controls', colorKey: 'accentColor' },
+    { id: 'replyBubble', label: 'Reply bubble', group: 'Controls', colorKey: 'accentColor' }
+  ],
+  kinetic: [
+    { id: 'headline', label: 'Headline', group: 'Text', colorKey: 'textColor' },
+    { id: 'handle', label: 'Handle pill', group: 'Text', colorKey: 'textColor' },
+    { id: 'marquee', label: 'Marquee strip', group: 'Text', colorKey: 'textColor' },
+    { id: 'avatar', label: 'Avatar', group: 'Media' },
+    { id: 'underline', label: 'Accent underline', group: 'Controls', colorKey: 'accentColor' },
+    { id: 'rings', label: 'Orbit rings', group: 'Details', colorKey: 'accentColor' },
+    { id: 'badge', label: 'Verified badge', group: 'Controls', toggleKey: 'showVerified' }
+  ],
+  lowerThird: [
+    { id: 'name', label: 'Name', group: 'Text', defaultColor: '#ffffff' },
+    { id: 'handle', label: 'Handle', group: 'Text', defaultColor: '#ffffff' },
+    { id: 'role', label: 'Role / title', group: 'Text', defaultColor: '#ffffff' },
+    { id: 'tagLabel', label: 'Tag label', group: 'Text', colorKey: 'accentColor' },
+    { id: 'avatar', label: 'Avatar', group: 'Media' },
+    { id: 'bar', label: 'Lower-third bar', group: 'Controls', colorKey: 'accentColor' },
+    { id: 'rule', label: 'Accent rule', group: 'Controls', colorKey: 'accentColor' },
+    { id: 'tag', label: 'Tag pill', group: 'Controls', defaultColor: '#0b0b12' },
+    { id: 'badge', label: 'Verified badge', group: 'Controls', toggleKey: 'showVerified' }
+  ],
+  vinyl: [
+    { id: 'track', label: 'Track title', group: 'Text', colorKey: 'textColor' },
+    { id: 'artist', label: 'Artist & session', group: 'Text', colorKey: 'subTextColor' },
+    { id: 'pill', label: 'Player pill', group: 'Controls', colorKey: 'cardBg' },
+    { id: 'playButton', label: 'Play button', group: 'Controls', colorKey: 'accentColor' },
+    { id: 'eq', label: 'Equaliser', group: 'Details', colorKey: 'accentColor' },
+    { id: 'notes', label: 'Floating notes', group: 'Details', colorKey: 'accentColor' }
+  ]
 };
 
 export const SHOW_COUNT_FIELDS: TemplateId[] = ['counter', 'likeBurst'];

@@ -13,6 +13,7 @@ import {
   randBetween,
   win
 } from '../../lib/math';
+import { partColor, partHidden, partScale, partText } from '../parts';
 import {
   drawAvatar,
   drawIcon,
@@ -92,36 +93,45 @@ export function renderFollowerCounter({
 
   // ---------- Header: avatar + name + handle ----------
   const headY = -cardH / 2 + 58 * u;
-  const avatarR = 26 * u;
+  const avatarR = 26 * u * partScale(config, 'avatar');
   const headX = -cardW / 2 + 52 * u;
-  drawAvatar(ctx, headX + avatarR, headY, avatarR, avatar, {
-    colors: [config.accentColor, config.secondaryAccent],
-    initial: config.primaryText,
-    zoom: config.avatarZoom
-  });
+  if (!partHidden(config, 'avatar')) {
+    drawAvatar(ctx, headX + avatarR, headY, avatarR, avatar, {
+      colors: [config.accentColor, config.secondaryAccent],
+      initial: config.primaryText,
+      zoom: config.avatarZoom
+    });
+  }
 
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
-  ctx.fillStyle = config.textColor;
-  const nameSize = 22 * u;
-  setFont(ctx, 'sans', nameSize, 700);
-  const name = config.primaryText;
-  ctx.fillText(name, headX + avatarR * 2 + 16 * u, headY - 9 * u, cardW * 0.42);
-  const nameW = Math.min(ctx.measureText(name).width, cardW * 0.42);
-  if (config.showVerified) {
-    drawVerifiedBadge(
-      ctx,
-      headX + avatarR * 2 + 16 * u + nameW + 12 * u,
-      headY - 9 * u,
-      9.5 * u,
-      'instagram',
-      '#3b82f6',
-      '#ffffff'
-    );
+  const nameSize = 22 * u * partScale(config, 'name');
+  const nameX = partHidden(config, 'avatar') ? headX : headX + avatarR * 2 + 16 * u;
+  let nameW = 0;
+
+  if (!partHidden(config, 'name')) {
+    ctx.fillStyle = partColor(config, 'name', config.textColor);
+    setFont(ctx, 'sans', nameSize, 700);
+    ctx.fillText(config.primaryText, nameX, headY - 9 * u, cardW * 0.42);
+    nameW = Math.min(ctx.measureText(config.primaryText).width, cardW * 0.42);
+    if (config.showVerified) {
+      drawVerifiedBadge(
+        ctx,
+        nameX + nameW + 12 * u,
+        headY - 9 * u,
+        9.5 * u * partScale(config, 'badge'),
+        'instagram',
+        '#3b82f6',
+        '#ffffff'
+      );
+    }
   }
-  ctx.fillStyle = config.subTextColor;
-  setFont(ctx, 'sans', 14 * u, 500);
-  ctx.fillText(config.showHandle ? config.handleText : '', headX + avatarR * 2 + 16 * u, headY + 16 * u);
+
+  if (config.showHandle && !partHidden(config, 'handle')) {
+    ctx.fillStyle = partColor(config, 'handle', config.subTextColor);
+    setFont(ctx, 'sans', 14 * u * partScale(config, 'handle'), 500);
+    ctx.fillText(config.handleText, nameX, headY + 16 * u);
+  }
 
   if (config.showBell) {
     const ringP = win(p, 0.28, 0.56);
@@ -129,86 +139,121 @@ export function renderFollowerCounter({
     ctx.save();
     ctx.translate(cardW / 2 - 56 * u, -cardH / 2 + 54 * u);
     ctx.rotate(angle);
-    drawIcon(ctx, 'bell', 0, 0, 22 * u, {
-      color: config.subTextColor,
+    drawIcon(ctx, 'bell', 0, 0, 22 * u * partScale(config, 'bell'), {
+      color: partColor(config, 'bell', config.subTextColor),
       lineWidth: 1.8
     });
     ctx.restore();
   }
 
   // ---------- Sparkline ----------
-  const chartW = 150 * u;
-  const chartH = 54 * u;
-  const chartX = cardW / 2 - chartW - 56 * u;
-  const chartY = -cardH / 2 + 42 * u;
-  drawSparkline(ctx, chartX, chartY, chartW, chartH, p, config.accentColor, easeOutCubic(win(p, 0.2, 0.82)));
+  if (!partHidden(config, 'sparkline')) {
+    const chartW = 150 * u;
+    const chartH = 54 * u;
+    const chartX = cardW / 2 - chartW - 56 * u;
+    const chartY = -cardH / 2 + 42 * u;
+    drawSparkline(
+      ctx,
+      chartX,
+      chartY,
+      chartW,
+      chartH,
+      p,
+      partColor(config, 'sparkline', config.accentColor),
+      easeOutCubic(win(p, 0.2, 0.82))
+    );
+  }
 
   // ---------- Rolling number ----------
   const target = Math.max(0, config.countValue);
   const value = target * easeOutCubic(win(p, 0.14, 0.8));
   const numberY = 26 * u;
-  const number = drawOdometer(ctx, 0, numberY, 132 * u, target, value, config, s);
+  const numberScale = partScale(config, 'number');
+  const number = drawOdometer(
+    ctx,
+    0,
+    numberY,
+    132 * u * numberScale,
+    target,
+    value,
+    config,
+    s,
+    partColor(config, 'number', config.textColor),
+    partHidden(config, 'number')
+  );
 
-  if (config.countSuffix.trim()) {
+  if (config.countSuffix.trim() && !partHidden(config, 'number')) {
     setFont(ctx, 'sans', number.size * 0.34, 800);
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    ctx.fillStyle = withAlpha(config.textColor, 0.82);
+    ctx.fillStyle = withAlpha(partColor(config, 'number', config.textColor), 0.82);
     ctx.fillText(config.countSuffix.trim(), number.width / 2 + 8 * u, numberY + number.size * 0.22);
   }
 
   // Label
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillStyle = config.accentColor;
-  setFont(ctx, 'sans', 16 * u, 800);
-  drawTrackedCentered(ctx, 'FOLLOWERS', 0, numberY + 92 * u, 5 * u);
+  if (!partHidden(config, 'followersLabel')) {
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = partColor(config, 'followersLabel', config.accentColor);
+    setFont(ctx, 'sans', 16 * u * partScale(config, 'followersLabel'), 800);
+    drawTrackedCentered(
+      ctx,
+      partText(config, 'followersLabel', 'FOLLOWERS'),
+      0,
+      numberY + 92 * u,
+      5 * u
+    );
+  }
 
   // ---------- Footer ----------
   const footY = cardH / 2 - 54 * u;
 
   // growth pill
   const growthText = config.showSubtitle ? config.secondaryText.trim() : '';
-  if (growthText) {
-    setFont(ctx, 'sans', 15 * u, 700);
+  if (growthText && !partHidden(config, 'growth')) {
+    const growthScale = partScale(config, 'growth');
+    const growthColor = partColor(config, 'growth', '#22c55e');
+    setFont(ctx, 'sans', 15 * u * growthScale, 700);
     const textW = ctx.measureText(growthText).width;
-    const pillW = textW + 56 * u;
-    const pillH = 40 * u;
+    const pillW = textW + 56 * u * growthScale;
+    const pillH = 40 * u * growthScale;
     const pillX = -cardW / 2 + 52 * u;
-    fillRoundedRect(ctx, pillX, footY - pillH / 2, pillW, pillH, pillH / 2, withAlpha('#22c55e', 0.14));
+    fillRoundedRect(ctx, pillX, footY - pillH / 2, pillW, pillH, pillH / 2, withAlpha(growthColor, 0.14));
     roundedRectPath(ctx, pillX + 0.5, footY - pillH / 2 + 0.5, pillW - 1, pillH - 1, pillH / 2);
-    ctx.strokeStyle = withAlpha('#22c55e', 0.3);
+    ctx.strokeStyle = withAlpha(growthColor, 0.3);
     ctx.lineWidth = 1 * u;
     ctx.stroke();
 
-    drawIcon(ctx, 'arrowUp', pillX + 26 * u, footY, 15 * u, {
-      color: '#22c55e',
+    drawIcon(ctx, 'arrowUp', pillX + 26 * u * growthScale, footY, 15 * u * growthScale, {
+      color: growthColor,
       lineWidth: 2.4
     });
-    ctx.fillStyle = '#22c55e';
-    setFont(ctx, 'sans', 15 * u, 700);
+    ctx.fillStyle = growthColor;
+    setFont(ctx, 'sans', 15 * u * growthScale, 700);
     ctx.textAlign = 'left';
-    ctx.fillText(growthText, pillX + 42 * u, footY + 1 * u);
+    ctx.fillText(growthText, pillX + 42 * u * growthScale, footY + 1 * u);
     ctx.textAlign = 'center';
   }
 
   // avatar cluster
-  const clusterR = 17 * u;
-  const gap = 15 * u;
-  const clusterRight = cardW / 2 - 52 * u;
-  for (let i = 3; i >= 0; i--) {
-    const ax = clusterRight - clusterR - i * gap;
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(ax, footY, clusterR + 2.5 * u, 0, Math.PI * 2);
-    ctx.fillStyle = config.cardBg;
-    ctx.fill();
-    ctx.restore();
-    drawAvatar(ctx, ax, footY, clusterR, i === 0 ? avatar : null, {
-      colors: i % 2 === 0 ? [config.accentColor, config.secondaryAccent] : [config.secondaryAccent, config.accentColor],
-      initial: ['A', 'M', 'J', 'K'][i % 4],
-      zoom: config.avatarZoom
-    });
+  if (!partHidden(config, 'cluster')) {
+    const clusterR = 17 * u * partScale(config, 'cluster');
+    const gap = 15 * u * partScale(config, 'cluster');
+    const clusterRight = cardW / 2 - 52 * u;
+    for (let i = 3; i >= 0; i--) {
+      const ax = clusterRight - clusterR - i * gap;
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(ax, footY, clusterR + 2.5 * u, 0, Math.PI * 2);
+      ctx.fillStyle = config.cardBg;
+      ctx.fill();
+      ctx.restore();
+      drawAvatar(ctx, ax, footY, clusterR, i === 0 ? avatar : null, {
+        colors: i % 2 === 0 ? [config.accentColor, config.secondaryAccent] : [config.secondaryAccent, config.accentColor],
+        initial: ['A', 'M', 'J', 'K'][i % 4],
+        zoom: config.avatarZoom
+      });
+    }
   }
 
   shineSweep(ctx, -cardW / 2, -cardH / 2, cardW, cardH, radius, win(p, 0.58, 0.76), dark ? 0.09 : 0.2);
@@ -229,7 +274,9 @@ function drawOdometer(
   target: number,
   value: number,
   config: FrameArgs['config'],
-  s: number
+  s: number,
+  color: string,
+  hidden: boolean
 ): { width: number; size: number } {
   const finalStr = Math.floor(target).toLocaleString('en-US');
   const totalDigits = finalStr.replace(/[^0-9]/g, '').length;
@@ -250,9 +297,11 @@ function drawOdometer(
     metrics = measure();
   }
 
+  if (hidden) return { width: metrics.total, size };
+
   const gradient = ctx.createLinearGradient(cx, cy - size * 0.55, cx, cy + size * 0.55);
-  gradient.addColorStop(0, config.textColor);
-  gradient.addColorStop(1, withAlpha(config.textColor, 0.66));
+  gradient.addColorStop(0, color);
+  gradient.addColorStop(1, withAlpha(color, 0.66));
 
   const cellH = size * 1.12;
   let x = cx - metrics.total / 2;
@@ -264,7 +313,7 @@ function drawOdometer(
 
   for (const char of finalStr) {
     if (char === ',') {
-      ctx.fillStyle = withAlpha(config.textColor, 0.55);
+      ctx.fillStyle = withAlpha(color, 0.55);
       ctx.fillText(',', x + metrics.commaW / 2, cy + size * 0.12);
       x += metrics.commaW;
       continue;

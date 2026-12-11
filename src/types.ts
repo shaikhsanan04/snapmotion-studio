@@ -27,8 +27,48 @@ export type MotionStyle = 'slideUp' | 'popScale' | 'slideLeft' | 'springBounce';
 export type FontStyle = 'sans' | 'serif' | 'geometric';
 export type SoundPreset = 'full' | 'click' | 'sparkle' | 'mute';
 
+export interface PartStyle {
+  /** Hex colour override. Empty or missing means "use the template default". */
+  color?: string;
+  /** Size multiplier applied to this part. 1 = template default. */
+  scale?: number;
+  /** Hide this single element without touching the rest of the graphic. */
+  hidden?: boolean;
+  /** Override the built-in micro-copy for labels that are not content fields. */
+  text?: string;
+}
+
+export type PartStyles = Record<string, PartStyle>;
+
+export type PartGroup = 'Text' | 'Media' | 'Controls' | 'Details';
+
+export interface PartDef {
+  id: string;
+  label: string;
+  group: PartGroup;
+  /** Config colour used as the swatch default and renderer fallback. */
+  colorKey?:
+    | 'cardBg'
+    | 'textColor'
+    | 'subTextColor'
+    | 'accentColor'
+    | 'secondaryAccent'
+    | 'clickedBtnBg'
+    | 'clickedBtnText';
+  defaultColor?: string;
+  /** Fixed copy that can be edited directly from the Elements panel. */
+  textDefault?: string;
+  /** Existing Config boolean that controls this part, when one exists. */
+  toggleKey?: 'showHandle' | 'showSubtitle' | 'showVerified' | 'showBell' | 'showCursor';
+  /** Set to false for parts that must always stay visible. */
+  canHide?: boolean;
+}
+
 export interface Config {
   template: TemplateId;
+
+  // Per-element overrides (colour, size, visibility, micro-copy)
+  parts: PartStyles;
 
   // Content
   primaryText: string;

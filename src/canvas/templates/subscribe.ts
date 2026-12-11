@@ -4,6 +4,7 @@
 
 import type { FrameArgs, TemplateVariant } from '../../types';
 import { clamp, easeInCubic, easeOutBack, easeOutCubic, win } from '../../lib/math';
+import { partColor, partHidden, partScale } from '../parts';
 import {
   drawAvatar,
   drawCursor,
@@ -137,11 +138,12 @@ export function renderSubscribeCard({
   }
 
   // Avatar + Instagram story ring
-  const avatarR = 46 * scaleFactor;
+  const avatarR = 46 * scaleFactor * partScale(config, 'avatar');
+  const avatarVisible = !partHidden(config, 'avatar');
   const avatarCx = left + 34 * scaleFactor + avatarR;
   const avatarCy = 0;
 
-  if (isInstagram || isCombo) {
+  if (avatarVisible && (isInstagram || isCombo)) {
     const ringR = avatarR + 6 * scaleFactor;
     const ringGrad = ctx.createLinearGradient(avatarCx - ringR, -ringR, avatarCx + ringR, ringR);
     ringGrad.addColorStop(0, '#feda75');
@@ -158,11 +160,13 @@ export function renderSubscribeCard({
     ctx.restore();
   }
 
-  drawAvatar(ctx, avatarCx, avatarCy, avatarR, avatar, {
-    variant: isInstagram || isCombo ? 'instagram' : 'youtube',
-    initial: config.primaryText,
-    zoom: config.avatarZoom
-  });
+  if (avatarVisible) {
+    drawAvatar(ctx, avatarCx, avatarCy, avatarR, avatar, {
+      variant: isInstagram || isCombo ? 'instagram' : 'youtube',
+      initial: config.primaryText,
+      zoom: config.avatarZoom
+    });
+  }
 
   // Text
   const handlePart =
@@ -174,16 +178,23 @@ export function renderSubscribeCard({
   const combinedSubtitle = [handlePart, subPart].filter(Boolean).join('  •  ');
   const hasSubtitle = combinedSubtitle.length > 0;
 
-  const textStartX = avatarCx + avatarR + 24 * scaleFactor;
+  const textStartX = avatarVisible
+    ? avatarCx + avatarR + 24 * scaleFactor
+    : left + 34 * scaleFactor;
   const basePrimarySize = config.fontStyle === 'serif' ? 36 : 32;
-  const primarySize = (hasSubtitle ? basePrimarySize : basePrimarySize + 3) * scaleFactor;
-  const secondarySize = 20 * scaleFactor;
+  const primarySize =
+    (hasSubtitle ? basePrimarySize : basePrimarySize + 3) *
+    scaleFactor *
+    partScale(config, 'name');
+  const secondarySize = 20 * scaleFactor * partScale(config, 'subtitle');
   const primaryY = hasSubtitle ? -16 * scaleFactor : 1 * scaleFactor;
   const secondaryY = 21 * scaleFactor;
 
   const hasBell = Boolean(config.showBell);
-  const btnW = (hasBell ? 190 : 208) * scaleFactor;
-  const btnH = 66 * scaleFactor;
+  const btnScale = partScale(config, 'button');
+  const showButton = !partHidden(config, 'button');
+  const btnW = (hasBell ? 190 : 208) * scaleFactor * btnScale;
+  const btnH = 66 * scaleFactor * btnScale;
   const btnRightMargin = (hasBell ? 88 : 32) * scaleFactor;
   const btnX = left + cardW - btnRightMargin - btnW;
   const btnCenterX = btnX + btnW / 2;
@@ -192,106 +203,122 @@ export function renderSubscribeCard({
   ctx.save();
   ctx.textBaseline = 'middle';
   ctx.textAlign = 'left';
-  ctx.fillStyle = config.textColor;
+  const showName = !partHidden(config, 'name');
   const title = config.primaryText;
-  let size = primarySize;
-  setFont(ctx, config.fontStyle, size, 700, config.fontStyle === 'serif');
-  while (ctx.measureText(title).width > maxTextWidth && size > 12 * scaleFactor) {
-    size *= 0.96;
+  let titleWidth = 0;
+
+  if (showName) {
+    ctx.fillStyle = partColor(config, 'name', config.textColor);
+    let size = primarySize;
     setFont(ctx, config.fontStyle, size, 700, config.fontStyle === 'serif');
-  }
-  const titleWidth = Math.min(ctx.measureText(title).width, maxTextWidth);
-  ctx.fillText(title, textStartX, primaryY, maxTextWidth);
+    while (ctx.measureText(title).width > maxTextWidth && size > 12 * scaleFactor) {
+      size *= 0.96;
+      setFont(ctx, config.fontStyle, size, 700, config.fontStyle === 'serif');
+    }
+    titleWidth = Math.min(ctx.measureText(title).width, maxTextWidth);
+    ctx.fillText(title, textStartX, primaryY, maxTextWidth);
 
-  if (config.showVerified) {
-    drawVerifiedBadge(
-      ctx,
-      textStartX + titleWidth + 16 * scaleFactor,
-      primaryY,
-      11.5 * scaleFactor,
-      isYouTube ? 'youtube' : 'instagram',
-      isYouTube ? '#a1a1aa' : '#3b82f6',
-      isYouTube ? '#18181b' : '#ffffff'
-    );
+    if (config.showVerified) {
+      drawVerifiedBadge(
+        ctx,
+        textStartX + titleWidth + 16 * scaleFactor,
+        primaryY,
+        11.5 * scaleFactor * partScale(config, 'badge'),
+        isYouTube ? 'youtube' : 'instagram',
+        isYouTube ? '#a1a1aa' : '#3b82f6',
+        isYouTube ? '#18181b' : '#ffffff'
+      );
+    }
   }
 
-  if (hasSubtitle) {
-    ctx.fillStyle = config.subTextColor;
+  if (hasSubtitle && !partHidden(config, 'subtitle')) {
+    ctx.fillStyle = partColor(config, 'subtitle', config.subTextColor);
     setFont(ctx, 'sans', secondarySize, 500);
     ctx.fillText(combinedSubtitle, textStartX, secondaryY, maxTextWidth);
   }
   ctx.restore();
 
-  // CTA button
-  const btnPressScale = 1 - clickSquish * 0.08;
-  ctx.save();
-  ctx.translate(btnCenterX, 0);
-  ctx.scale(btnPressScale, btnPressScale);
-
-  const btnBg = isYouTube ? config.accentColor : isClicked ? config.clickedBtnBg : config.accentColor;
-  const btnText = isYouTube ? '#ffffff' : isClicked ? config.clickedBtnText : '#ffffff';
-
-  if (isClicked && !isYouTube) {
+  if (showButton) {
+    // CTA button
+    const btnPressScale = 1 - clickSquish * 0.08;
     ctx.save();
-    ctx.shadowColor = 'rgba(0,0,0,0.18)';
-    ctx.shadowBlur = 6 * scaleFactor;
-    fillRoundedRect(ctx, -btnW / 2, -btnH / 2, btnW, btnH, btnH / 2, btnBg);
-    ctx.restore();
-    roundedRectPath(ctx, -btnW / 2 + 0.5, -btnH / 2 + 0.5, btnW - 1, btnH - 1, btnH / 2);
-    ctx.strokeStyle = 'rgba(0,0,0,0.12)';
-    ctx.lineWidth = 1.2 * scaleFactor;
-    ctx.stroke();
-  } else {
-    ctx.save();
-    ctx.shadowColor = withAlpha(config.accentColor, 0.45);
-    ctx.shadowBlur = 18 * scaleFactor;
-    ctx.shadowOffsetY = 4 * scaleFactor;
-    fillRoundedRect(ctx, -btnW / 2, -btnH / 2, btnW, btnH, btnH / 2, btnBg);
-    ctx.restore();
-  }
+    ctx.translate(btnCenterX, 0);
+    ctx.scale(btnPressScale, btnPressScale);
 
-  // Press ripple
-  if (rippleP > 0 && rippleP < 1) {
-    ctx.save();
-    roundedRectPath(ctx, -btnW / 2, -btnH / 2, btnW, btnH, btnH / 2);
-    ctx.clip();
-    ctx.beginPath();
-    ctx.arc(0, 0, rippleP * btnW * 0.8, 0, Math.PI * 2);
-    ctx.fillStyle = `rgba(255,255,255,${(1 - rippleP) * 0.4})`;
-    ctx.fill();
-    ctx.restore();
-  }
+    const accent = partColor(config, 'button', config.accentColor);
+    const btnBg = isYouTube ? accent : isClicked ? config.clickedBtnBg : accent;
+    const btnText = partColor(
+      config,
+      'buttonLabel',
+      isYouTube ? '#ffffff' : isClicked ? config.clickedBtnText : '#ffffff'
+    );
 
-  // Button label
-  const label = isClicked ? config.ctaClicked : config.ctaInitial;
-  const btnFontSize = 23 * scaleFactor;
-  setFont(ctx, 'sans', btnFontSize, 700);
-  ctx.fillStyle = btnText;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  let labelX = 0;
-  if (isClicked) {
-    const labelW = ctx.measureText(label).width;
-    const checkSize = 17 * scaleFactor;
-    labelX = labelW * 0.04;
+    if (isClicked && !isYouTube) {
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,0.18)';
+      ctx.shadowBlur = 6 * scaleFactor;
+      fillRoundedRect(ctx, -btnW / 2, -btnH / 2, btnW, btnH, btnH / 2, btnBg);
+      ctx.restore();
+      roundedRectPath(ctx, -btnW / 2 + 0.5, -btnH / 2 + 0.5, btnW - 1, btnH - 1, btnH / 2);
+      ctx.strokeStyle = 'rgba(0,0,0,0.12)';
+      ctx.lineWidth = 1.2 * scaleFactor;
+      ctx.stroke();
+    } else {
+      ctx.save();
+      ctx.shadowColor = withAlpha(accent, 0.45);
+      ctx.shadowBlur = 18 * scaleFactor;
+      ctx.shadowOffsetY = 4 * scaleFactor;
+      fillRoundedRect(ctx, -btnW / 2, -btnH / 2, btnW, btnH, btnH / 2, btnBg);
+      ctx.restore();
+    }
+
+    // Press ripple
+    if (rippleP > 0 && rippleP < 1) {
+      ctx.save();
+      roundedRectPath(ctx, -btnW / 2, -btnH / 2, btnW, btnH, btnH / 2);
+      ctx.clip();
+      ctx.beginPath();
+      ctx.arc(0, 0, rippleP * btnW * 0.8, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255,255,255,${(1 - rippleP) * 0.4})`;
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Button label
+    const label = isClicked ? config.ctaClicked : config.ctaInitial;
+    const btnFontSize = 23 * scaleFactor * partScale(config, 'buttonLabel');
+    setFont(ctx, 'sans', btnFontSize, 700);
     ctx.fillStyle = btnText;
-    drawIcon(ctx, 'check', labelX - labelW / 2 - checkSize * 0.7, 1 * scaleFactor, checkSize, {
-      color: btnText,
-      lineWidth: 2.6
-    });
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    let labelX = 0;
+    if (isClicked) {
+      const labelW = ctx.measureText(label).width;
+      const checkSize = 17 * scaleFactor * partScale(config, 'buttonLabel');
+      labelX = labelW * 0.04;
+      ctx.fillStyle = btnText;
+      drawIcon(ctx, 'check', labelX - labelW / 2 - checkSize * 0.7, 1 * scaleFactor, checkSize, {
+        color: btnText,
+        lineWidth: 2.6
+      });
+    }
+    ctx.fillStyle = btnText;
+    setFont(ctx, 'sans', btnFontSize, 700);
+    ctx.fillText(label, labelX, 1 * scaleFactor);
+    ctx.restore();
   }
-  ctx.fillStyle = btnText;
-  setFont(ctx, 'sans', btnFontSize, 700);
-  ctx.fillText(label, labelX, 1 * scaleFactor);
-  ctx.restore();
 
   // Notification bell
   if (hasBell) {
     ctx.save();
     ctx.translate(left + cardW - 46 * scaleFactor, 0);
     ctx.rotate(bellAngle);
-    drawIcon(ctx, 'bell', 0, 0, 38 * scaleFactor, {
-      color: isClicked ? config.textColor : config.subTextColor,
+    drawIcon(ctx, 'bell', 0, 0, 38 * scaleFactor * partScale(config, 'bell'), {
+      color: partColor(
+        config,
+        'bell',
+        isClicked ? config.textColor : config.subTextColor
+      ),
       filled: isClicked,
       lineWidth: 1.9
     });
@@ -304,7 +331,7 @@ export function renderSubscribeCard({
   ctx.restore(); // end card clip
 
   // Animated cursor
-  if (config.showCursor && cursorEnterP > 0 && cursorExitP < 1) {
+  if (showButton && config.showCursor && cursorEnterP > 0 && cursorExitP < 1) {
     const startX = btnCenterX + 100 * scaleFactor;
     const startY = cardH / 2 + 70 * scaleFactor;
     const targetX = btnCenterX + 10 * scaleFactor;
@@ -321,7 +348,7 @@ export function renderSubscribeCard({
 
     ctx.save();
     ctx.globalAlpha *= clamp(cursorEnterP * 2, 0, 1) * (1 - cursorExitP);
-    drawCursor(ctx, curX, curY, 1.15 * scaleFactor, clickSquish);
+    drawCursor(ctx, curX, curY, 1.15 * scaleFactor * partScale(config, 'cursor'), clickSquish);
     ctx.restore();
   }
 

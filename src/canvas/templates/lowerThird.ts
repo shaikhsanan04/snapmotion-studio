@@ -4,6 +4,7 @@
 
 import type { FrameArgs } from '../../types';
 import { clamp, easeInCubic, easeOutBack, easeOutCubic, easeOutExpo, win } from '../../lib/math';
+import { partColor, partHidden, partScale } from '../parts';
 import {
   drawAvatar,
   drawVerifiedBadge,
@@ -50,140 +51,163 @@ export function renderLowerThird({
   ctx.translate(0, exitP * 120 * u);
 
   // Accent rule above the bar
-  const ruleP = easeOutCubic(win(p, 0.12, 0.42));
-  const ruleW = barW * ruleP;
-  const ruleGrad = ctx.createLinearGradient(cx - barW / 2, 0, cx + barW / 2, 0);
-  ruleGrad.addColorStop(0, config.accentColor);
-  ruleGrad.addColorStop(1, config.secondaryAccent);
-  fillRoundedRect(
-    ctx,
-    cx - barW / 2,
-    barCy - barH / 2 - 18 * u,
-    ruleW,
-    4 * u,
-    2 * u,
-    ruleGrad
-  );
+  if (!partHidden(config, 'rule')) {
+    const ruleP = easeOutCubic(win(p, 0.12, 0.42));
+    const ruleScale = partScale(config, 'rule');
+    const ruleW = barW * ruleP * ruleScale;
+    const ruleGrad = ctx.createLinearGradient(cx - barW / 2, 0, cx + barW / 2, 0);
+    ruleGrad.addColorStop(0, partColor(config, 'rule', config.accentColor));
+    ruleGrad.addColorStop(1, config.secondaryAccent);
+    fillRoundedRect(
+      ctx,
+      cx - ruleW / 2,
+      barCy - barH / 2 - 18 * u,
+      ruleW,
+      4 * u * ruleScale,
+      2 * u * ruleScale,
+      ruleGrad
+    );
+  }
 
   // Bar shape (animated width)
+  const showBar = !partHidden(config, 'bar');
   const barLeft = cx - barW / 2;
-  ctx.save();
-  if (config.shadowIntensity !== 'none') {
-    ctx.shadowColor = config.shadowIntensity === 'deep' ? 'rgba(0,0,0,0.6)' : 'rgba(0,0,0,0.42)';
-    ctx.shadowBlur = (config.shadowIntensity === 'deep' ? 50 : 32) * u;
-    ctx.shadowOffsetY = (config.shadowIntensity === 'deep' ? 20 : 12) * u;
-  }
-  const barGrad = ctx.createLinearGradient(barLeft, barCy - barH / 2, barLeft + barW, barCy + barH / 2);
-  barGrad.addColorStop(0, config.accentColor);
-  barGrad.addColorStop(1, config.secondaryAccent);
-  fillRoundedRect(ctx, barLeft, barCy - barH / 2, Math.max(barWNow, 2), barH, radius, barGrad);
-  ctx.restore();
+  if (showBar) {
+    ctx.save();
+    if (config.shadowIntensity !== 'none') {
+      ctx.shadowColor = config.shadowIntensity === 'deep' ? 'rgba(0,0,0,0.6)' : 'rgba(0,0,0,0.42)';
+      ctx.shadowBlur = (config.shadowIntensity === 'deep' ? 50 : 32) * u;
+      ctx.shadowOffsetY = (config.shadowIntensity === 'deep' ? 20 : 12) * u;
+    }
+    const barGrad = ctx.createLinearGradient(barLeft, barCy - barH / 2, barLeft + barW, barCy + barH / 2);
+    barGrad.addColorStop(0, partColor(config, 'bar', config.accentColor));
+    barGrad.addColorStop(1, config.secondaryAccent);
+    fillRoundedRect(ctx, barLeft, barCy - barH / 2, Math.max(barWNow, 2), barH, radius, barGrad);
+    ctx.restore();
 
-  // Inner highlights
-  ctx.save();
-  roundedRectPath(ctx, barLeft, barCy - barH / 2, barWNow, barH, radius);
-  ctx.clip();
-  const topSheen = ctx.createLinearGradient(0, barCy - barH / 2, 0, barCy + barH / 2);
-  topSheen.addColorStop(0, 'rgba(255,255,255,0.22)');
-  topSheen.addColorStop(0.5, 'rgba(255,255,255,0)');
-  ctx.fillStyle = topSheen;
-  ctx.fillRect(barLeft, barCy - barH / 2, barWNow, barH);
-  shineSweep(
-    ctx,
-    barLeft,
-    barCy - barH / 2,
-    barW,
-    barH,
-    radius,
-    win(p, 0.55, 0.74),
-    0.22
-  );
-  ctx.restore();
+    // Inner highlights
+    ctx.save();
+    roundedRectPath(ctx, barLeft, barCy - barH / 2, barWNow, barH, radius);
+    ctx.clip();
+    const topSheen = ctx.createLinearGradient(0, barCy - barH / 2, 0, barCy + barH / 2);
+    topSheen.addColorStop(0, 'rgba(255,255,255,0.22)');
+    topSheen.addColorStop(0.5, 'rgba(255,255,255,0)');
+    ctx.fillStyle = topSheen;
+    ctx.fillRect(barLeft, barCy - barH / 2, barWNow, barH);
+    shineSweep(
+      ctx,
+      barLeft,
+      barCy - barH / 2,
+      barW,
+      barH,
+      radius,
+      win(p, 0.55, 0.74),
+      0.22
+    );
+    ctx.restore();
+  }
 
   // Content (revealed after most of the bar is drawn)
   const contentP = clamp((wipe - 0.35) / 0.65);
-  if (contentP > 0) {
+  if (showBar && contentP > 0) {
     ctx.save();
     ctx.globalAlpha *= contentP;
     const contentShift = (1 - contentP) * -26 * u;
 
     // Avatar
-    const avatarR = 34 * u;
+    const avatarR = 34 * u * partScale(config, 'avatar');
     const avatarX = barLeft + 46 * u + avatarR;
     const avatarCy = barCy - 4 * u;
     const avatarScale = easeOutBack(win(p, 0.24, 0.44), 1.9);
-    ctx.save();
-    ctx.translate(avatarX + contentShift, avatarCy);
-    ctx.scale(avatarScale, avatarScale);
-    ctx.beginPath();
-    ctx.arc(0, 0, avatarR + 4 * u, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(255,255,255,0.22)';
-    ctx.fill();
-    drawAvatar(ctx, 0, 0, avatarR, avatar, {
-      colors: [config.accentColor, config.secondaryAccent],
-      initial: config.primaryText,
-      zoom: config.avatarZoom
-    });
-    ctx.restore();
-
-    // Name + role
-    const textX = avatarX + avatarR + 26 * u + contentShift;
-    const nameSize = 33 * u;
-    setFont(ctx, 'sans', nameSize, 800);
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'middle';
-    ctx.fillStyle = onAccent;
-    ctx.fillText(config.primaryText, textX, barCy - 24 * u, 560 * u);
-    const nameW = Math.min(ctx.measureText(config.primaryText).width, 560 * u);
-    if (config.showVerified) {
-      drawVerifiedBadge(
-        ctx,
-        textX + nameW + 16 * u,
-        barCy - 24 * u,
-        10 * u,
-        'youtube',
-        onAccentDark ? '#ffffff' : '#0b0b12',
-        onAccentDark ? config.accentColor : '#ffffff'
-      );
+    if (!partHidden(config, 'avatar')) {
+      ctx.save();
+      ctx.translate(avatarX + contentShift, avatarCy);
+      ctx.scale(avatarScale, avatarScale);
+      ctx.beginPath();
+      ctx.arc(0, 0, avatarR + 4 * u, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255,255,255,0.22)';
+      ctx.fill();
+      drawAvatar(ctx, 0, 0, avatarR, avatar, {
+        colors: [config.accentColor, config.secondaryAccent],
+        initial: config.primaryText,
+        zoom: config.avatarZoom
+      });
+      ctx.restore();
     }
 
-    if (config.showHandle && config.handleText.trim()) {
-      setFont(ctx, 'sans', 17 * u, 600);
-      ctx.fillStyle = subOnAccent;
+    // Name + role
+    const textX = partHidden(config, 'avatar')
+      ? barLeft + 46 * u + contentShift
+      : avatarX + avatarR + 26 * u + contentShift;
+    const nameScale = partScale(config, 'name');
+    let nameW = 0;
+    if (!partHidden(config, 'name')) {
+      setFont(ctx, 'sans', 33 * u * nameScale, 800);
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = partColor(config, 'name', onAccent);
+      ctx.fillText(config.primaryText, textX, barCy - 24 * u, 560 * u);
+      nameW = Math.min(ctx.measureText(config.primaryText).width, 560 * u);
+      if (config.showVerified) {
+        drawVerifiedBadge(
+          ctx,
+          textX + nameW + 16 * u,
+          barCy - 24 * u,
+          10 * u * partScale(config, 'badge'),
+          'youtube',
+          onAccentDark ? '#ffffff' : '#0b0b12',
+          onAccentDark ? config.accentColor : '#ffffff'
+        );
+      }
+    }
+
+    if (config.showHandle && config.handleText.trim() && !partHidden(config, 'handle')) {
+      setFont(ctx, 'sans', 17 * u * partScale(config, 'handle'), 600);
+      ctx.fillStyle = partColor(config, 'handle', subOnAccent);
       ctx.fillText(config.handleText, textX, barCy + 20 * u);
 
-      if (config.showSubtitle && config.secondaryText.trim()) {
+      if (config.showSubtitle && config.secondaryText.trim() && !partHidden(config, 'role')) {
         const handleW = ctx.measureText(config.handleText).width;
-        setFont(ctx, 'sans', 17 * u, 500);
-        ctx.fillStyle = withAlpha(onAccent, 0.6);
+        setFont(ctx, 'sans', 17 * u * partScale(config, 'role'), 500);
+        ctx.fillStyle = partColor(config, 'role', withAlpha(onAccent, 0.6));
         ctx.fillText(`•  ${config.secondaryText}`, textX + handleW + 12 * u, barCy + 20 * u);
       }
-    } else if (config.showSubtitle) {
-      setFont(ctx, 'sans', 17 * u, 500);
-      ctx.fillStyle = subOnAccent;
+    } else if (config.showSubtitle && !partHidden(config, 'role')) {
+      setFont(ctx, 'sans', 17 * u * partScale(config, 'role'), 500);
+      ctx.fillStyle = partColor(config, 'role', subOnAccent);
       ctx.fillText(config.secondaryText, textX, barCy + 20 * u);
     }
 
     // CTA pill
-    if (config.ctaInitial.trim()) {
+    if (config.ctaInitial.trim() && !partHidden(config, 'tag')) {
       const pillP = easeOutBack(win(p, 0.5, 0.66), 2.1);
       if (pillP > 0) {
-        const pillH = 48 * u;
-        setFont(ctx, 'sans', 14 * u, 800);
+        const tagScale = partScale(config, 'tag');
+        const pillH = 48 * u * tagScale;
+        const labelScale = partScale(config, 'tagLabel');
+        setFont(ctx, 'sans', 14 * u * labelScale, 800);
         const trackedLabel = config.ctaInitial.toUpperCase();
-        const labelW = trackedLabel.length * 9.5 * u + 34 * u;
-        const pillW = Math.max(140 * u, labelW + 40 * u);
+        const labelW = trackedLabel.length * 9.5 * u * labelScale + 34 * u;
+        const pillW = Math.max(140 * u, labelW + 40 * u) * tagScale;
         const pillCx = barLeft + barW - 44 * u - pillW / 2;
 
         ctx.save();
         ctx.translate(pillCx, barCy);
         ctx.scale(pillP, pillP);
-        fillRoundedRect(ctx, -pillW / 2, -pillH / 2, pillW, pillH, pillH / 2, onAccent);
-        setFont(ctx, 'sans', 14 * u, 800);
-        ctx.fillStyle = config.accentColor;
+        fillRoundedRect(
+          ctx,
+          -pillW / 2,
+          -pillH / 2,
+          pillW,
+          pillH,
+          pillH / 2,
+          partColor(config, 'tag', onAccent)
+        );
+        setFont(ctx, 'sans', 14 * u * labelScale, 800);
+        ctx.fillStyle = partColor(config, 'tagLabel', config.accentColor);
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        drawTracked(ctx, trackedLabel, 0, 1 * u, 1.8 * u);
+        drawTracked(ctx, trackedLabel, 0, 1 * u, 1.8 * u * labelScale);
         ctx.restore();
       }
     }

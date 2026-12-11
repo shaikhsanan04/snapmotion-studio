@@ -14,6 +14,7 @@ import {
   TAU,
   win
 } from '../../lib/math';
+import { partColor, partHidden, partScale, partText } from '../parts';
 import {
   drawAvatar,
   drawIcon,
@@ -38,6 +39,8 @@ export function renderLikeBurst({
   const cx = width / 2;
   const cy = height / 2;
   const p = clamp(time / duration);
+  const heartColor = partColor(config, 'heart', config.accentColor);
+  const particleColor = partColor(config, 'particles', config.accentColor);
 
   const enterP = easeOutBack(win(p, 0.04, 0.24), 2.1);
   const exitP = easeInCubic(win(p, 0.86, 0.99));
@@ -51,7 +54,7 @@ export function renderLikeBurst({
     (beat2 > 0 && beat2 < 1 ? Math.sin(beat2 * Math.PI * 2) * 0.045 : 0);
 
   const heartScale = enterP * (1 + beat) * (1 + exitP * 0.15);
-  const heartSize = 330 * s * config.cardScale;
+  const heartSize = 330 * s * config.cardScale * partScale(config, 'heart');
   const heartY = cy - 34 * s;
 
   ctx.save();
@@ -63,23 +66,25 @@ export function renderLikeBurst({
   radialGlow(ctx, 0, 0, 250 * s, config.secondaryAccent, 0.22);
 
   // Shockwave rings
+  if (!partHidden(config, 'heart')) {
   const ring1 = win(p, 0.2, 0.55);
   const ring2 = win(p, 0.46, 0.8);
   [ring1, ring2].forEach((rp, idx) => {
     if (rp <= 0 || rp >= 1) return;
     const eased = easeOutCubic(rp);
     ctx.save();
-    ctx.strokeStyle = withAlpha(idx === 0 ? config.accentColor : config.secondaryAccent, (1 - rp) * 0.55);
+    ctx.strokeStyle = withAlpha(idx === 0 ? heartColor : config.secondaryAccent, (1 - rp) * 0.55);
     ctx.lineWidth = (idx === 0 ? 4 : 2.5) * s;
     ctx.beginPath();
     ctx.arc(0, 0, heartSize * (0.42 + eased * 0.85), 0, TAU);
     ctx.stroke();
     ctx.restore();
   });
+  }
 
   // Particles (deterministic)
   const burstP = win(p, 0.2, 0.96);
-  if (burstP > 0 && burstP < 1 && config.particleDensity > 0) {
+  if (burstP > 0 && burstP < 1 && config.particleDensity > 0 && !partHidden(config, 'particles')) {
     const rng = mulberry32(20240301);
     const count = Math.round(46 * config.particleDensity);
     for (let i = 0; i < count; i++) {
@@ -106,7 +111,7 @@ export function renderLikeBurst({
         ctx.scale(size / 24, size / 24);
         ctx.translate(-12, -12);
         iconPath(ctx, 'heart');
-        ctx.fillStyle = i % 2 === 0 ? config.accentColor : config.secondaryAccent;
+        ctx.fillStyle = i % 2 === 0 ? particleColor : config.secondaryAccent;
         ctx.fill();
         ctx.restore();
       } else {
@@ -121,7 +126,7 @@ export function renderLikeBurst({
   }
 
   // Orbiting sparkles
-  if (config.particleDensity > 0) {
+  if (config.particleDensity > 0 && !partHidden(config, 'particles')) {
     const sparkleCount = Math.round(9 * config.particleDensity);
     for (let i = 0; i < sparkleCount; i++) {
       const phase = (i / sparkleCount) * TAU + time * 0.9;
@@ -135,13 +140,14 @@ export function renderLikeBurst({
         Math.cos(phase) * radius,
         Math.sin(phase) * radius * 0.82,
         (10 + (i % 3) * 5) * s,
-        { color: config.textColor, filled: true, stroke: false }
+        { color: particleColor, filled: true, stroke: false }
       );
       ctx.restore();
     }
   }
 
   // Heart
+  if (!partHidden(config, 'heart')) {
   ctx.save();
   ctx.scale(heartScale, heartScale);
   ctx.rotate(-0.02);
@@ -149,11 +155,11 @@ export function renderLikeBurst({
 
   const grad = ctx.createLinearGradient(0, 0, heartSize, heartSize);
   grad.addColorStop(0, config.secondaryAccent);
-  grad.addColorStop(0.55, config.accentColor);
-  grad.addColorStop(1, config.accentColor);
+  grad.addColorStop(0.55, heartColor);
+  grad.addColorStop(1, heartColor);
 
   ctx.save();
-  ctx.shadowColor = withAlpha(config.accentColor, 0.6);
+  ctx.shadowColor = withAlpha(heartColor, 0.6);
   ctx.shadowBlur = 50 * s;
   ctx.shadowOffsetY = 16 * s;
   ctx.save();
@@ -177,6 +183,7 @@ export function renderLikeBurst({
   ctx.restore();
 
   ctx.restore(); // heart transform
+  }
 
   ctx.restore(); // global group
 
@@ -191,11 +198,12 @@ export function renderLikeBurst({
   ctx.textBaseline = 'middle';
 
   // handle pill
-  if (config.showHandle && config.handleText.trim()) {
-    setFont(ctx, 'sans', 18 * s, 600);
+  if (config.showHandle && config.handleText.trim() && !partHidden(config, 'handle')) {
+    const handleScale = partScale(config, 'handle');
+    setFont(ctx, 'sans', 18 * s * handleScale, 600);
     const handle = config.handleText.trim();
     const textW = ctx.measureText(handle).width;
-    const avatarR = 17 * s;
+    const avatarR = 17 * s * handleScale;
     const totalW = avatarR * 2 + 12 * s + textW + (config.showVerified ? 30 * s : 0);
     const startX = cx - totalW / 2;
     const pillY = cy - 258 * s;
@@ -204,9 +212,9 @@ export function renderLikeBurst({
       initial: config.primaryText,
       zoom: config.avatarZoom
     });
-    ctx.fillStyle = config.subTextColor;
+    ctx.fillStyle = partColor(config, 'handle', config.subTextColor);
     ctx.textAlign = 'left';
-    setFont(ctx, 'sans', 18 * s, 600);
+    setFont(ctx, 'sans', 18 * s * handleScale, 600);
     ctx.fillText(handle, startX + avatarR * 2 + 12 * s, pillY + 1 * s);
     if (config.showVerified) {
       drawVerifiedBadge(
@@ -223,21 +231,27 @@ export function renderLikeBurst({
   }
 
   // big count
-  setFont(ctx, 'geometric', 84 * s, 800);
-  ctx.fillStyle = config.textColor;
-  ctx.shadowColor = 'rgba(0,0,0,0.25)';
-  ctx.shadowBlur = 18 * s;
-  ctx.fillText(countText, cx, cy + 186 * s);
-  ctx.shadowBlur = 0;
+  if (!partHidden(config, 'count')) {
+    const countScale = partScale(config, 'count');
+    setFont(ctx, 'geometric', 84 * s * countScale, 800);
+    ctx.fillStyle = partColor(config, 'count', config.textColor);
+    ctx.shadowColor = 'rgba(0,0,0,0.25)';
+    ctx.shadowBlur = 18 * s;
+    ctx.fillText(countText, cx, cy + 186 * s);
+    ctx.shadowBlur = 0;
+  }
 
   // likes caption
-  setFont(ctx, 'sans', 18 * s, 700);
-  ctx.fillStyle = config.accentColor;
-  drawCenteredTracked(ctx, 'LIKES', cx, cy + 244 * s, 4 * s);
+  if (!partHidden(config, 'likesLabel')) {
+    const labelScale = partScale(config, 'likesLabel');
+    setFont(ctx, 'sans', 18 * s * labelScale, 700);
+    ctx.fillStyle = partColor(config, 'likesLabel', config.accentColor);
+    drawCenteredTracked(ctx, partText(config, 'likesLabel', 'LIKES'), cx, cy + 244 * s, 4 * s);
+  }
 
-  if (config.showSubtitle && config.secondaryText.trim()) {
-    setFont(ctx, 'sans', 17 * s, 500);
-    ctx.fillStyle = config.subTextColor;
+  if (config.showSubtitle && config.secondaryText.trim() && !partHidden(config, 'caption')) {
+    setFont(ctx, 'sans', 17 * s * partScale(config, 'caption'), 500);
+    ctx.fillStyle = partColor(config, 'caption', config.subTextColor);
     ctx.fillText(config.secondaryText.trim(), cx, cy + 282 * s, width * 0.8);
   }
 

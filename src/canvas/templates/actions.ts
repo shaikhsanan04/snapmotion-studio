@@ -12,6 +12,7 @@ import {
   randBetween,
   win
 } from '../../lib/math';
+import { partColor, partHidden, partScale, partText } from '../parts';
 import {
   drawAvatar,
   drawCursor,
@@ -26,10 +27,10 @@ import {
 } from '../primitives';
 
 const ICONS = [
-  { name: 'heart' as const, label: 'Like' },
-  { name: 'comment' as const, label: 'Comment' },
-  { name: 'send' as const, label: 'Share' },
-  { name: 'bookmark' as const, label: 'Save' }
+  { id: 'like', name: 'heart' as const, label: 'Like' },
+  { id: 'comment', name: 'comment' as const, label: 'Comment' },
+  { id: 'share', name: 'send' as const, label: 'Share' },
+  { id: 'save', name: 'bookmark' as const, label: 'Save' }
 ];
 
 export function renderSocialActions({
@@ -104,25 +105,28 @@ export function renderSocialActions({
   }
 
   // Headline
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillStyle = config.subTextColor;
-  const headline = config.primaryText.toUpperCase();
-  const headlineSize = fitFont(ctx, headline, 'sans', 700, 20 * s, cardW - 140 * s);
-  setFont(ctx, 'sans', headlineSize, 700);
-  const headlineWidth = ctx.measureText(headline).width;
-  ctx.fillText(headline, 0, -cardH / 2 + 52 * s, cardW - 100 * s);
+  if (!partHidden(config, 'headline')) {
+    const headlineScale = partScale(config, 'headline');
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = partColor(config, 'headline', config.subTextColor);
+    const headline = config.primaryText.toUpperCase();
+    const headlineSize = fitFont(ctx, headline, 'sans', 700, 20 * s * headlineScale, cardW - 140 * s);
+    setFont(ctx, 'sans', headlineSize, 700);
+    const headlineWidth = ctx.measureText(headline).width;
+    ctx.fillText(headline, 0, -cardH / 2 + 52 * s, cardW - 100 * s);
 
-  // tiny accent rules around the headline
-  const ruleY = -cardH / 2 + 52 * s;
-  ctx.strokeStyle = withAlpha(config.accentColor, 0.6);
-  ctx.lineWidth = 2 * s;
-  ctx.beginPath();
-  ctx.moveTo(-headlineWidth / 2 - 34 * s, ruleY);
-  ctx.lineTo(-headlineWidth / 2 - 14 * s, ruleY);
-  ctx.moveTo(headlineWidth / 2 + 14 * s, ruleY);
-  ctx.lineTo(headlineWidth / 2 + 34 * s, ruleY);
-  ctx.stroke();
+    // tiny accent rules around the headline
+    const ruleY = -cardH / 2 + 52 * s;
+    ctx.strokeStyle = withAlpha(partColor(config, 'headline', config.accentColor), 0.6);
+    ctx.lineWidth = 2 * s;
+    ctx.beginPath();
+    ctx.moveTo(-headlineWidth / 2 - 34 * s, ruleY);
+    ctx.lineTo(-headlineWidth / 2 - 14 * s, ruleY);
+    ctx.moveTo(headlineWidth / 2 + 14 * s, ruleY);
+    ctx.lineTo(headlineWidth / 2 + 34 * s, ruleY);
+    ctx.stroke();
+  }
 
   // Notification bell (optional) in the top-right corner
   if (config.showBell) {
@@ -131,8 +135,8 @@ export function renderSocialActions({
     ctx.save();
     ctx.translate(cardW / 2 - 46 * s, -cardH / 2 + 46 * s);
     ctx.rotate(angle);
-    drawIcon(ctx, 'bell', 0, 0, 24 * s, {
-      color: config.subTextColor,
+    drawIcon(ctx, 'bell', 0, 0, 24 * s * partScale(config, 'bell'), {
+      color: partColor(config, 'bell', config.subTextColor),
       lineWidth: 1.8
     });
     ctx.restore();
@@ -144,6 +148,9 @@ export function renderSocialActions({
   const buttonR = 58 * s;
 
   ICONS.forEach((icon, i) => {
+    const partId = icon.id;
+    if (partHidden(config, partId)) return;
+
     const x = (i - 1.5) * spacing;
     const start = 0.12 + i * 0.055;
     const popP = easeOutBack(win(p, start, start + 0.2), 2.2);
@@ -156,28 +163,30 @@ export function renderSocialActions({
     const isHeart = i === 0;
     const press = isHeart ? 1 - squish * 0.14 : 1;
     const buttonScale = popP * press * (1 + bounce);
+    const partSize = partScale(config, partId);
+    const partAccent = partColor(config, 'like', config.accentColor);
 
     ctx.save();
     ctx.translate(x, iconY);
     ctx.scale(buttonScale, buttonScale);
 
     // Button disc
-    const discBg = isHeart && isLiked ? withAlpha(config.accentColor, 0.14) : dark ? 'rgba(255,255,255,0.06)' : 'rgba(15,23,42,0.045)';
+    const discBg = isHeart && isLiked ? withAlpha(partAccent, 0.14) : dark ? 'rgba(255,255,255,0.06)' : 'rgba(15,23,42,0.045)';
     ctx.fillStyle = discBg;
     ctx.beginPath();
     ctx.arc(0, 0, buttonR, 0, Math.PI * 2);
     ctx.fill();
 
     // Ring
-    ctx.strokeStyle = isHeart && isLiked ? withAlpha(config.accentColor, 0.7) : dark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.08)';
+    ctx.strokeStyle = isHeart && isLiked ? withAlpha(partAccent, 0.7) : dark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.08)';
     ctx.lineWidth = 1.6 * s;
     ctx.beginPath();
     ctx.arc(0, 0, buttonR, 0, Math.PI * 2);
     ctx.stroke();
 
     // Icon
-    drawIcon(ctx, icon.name, 0, isHeart ? 1 * s : 0, 44 * s, {
-      color: isHeart && isLiked ? config.accentColor : config.textColor,
+    drawIcon(ctx, icon.name, 0, isHeart ? 1 * s : 0, 44 * s * partSize, {
+      color: partColor(config, partId, isHeart && isLiked ? partAccent : config.textColor),
       filled: isHeart && isLiked,
       lineWidth: 1.9
     });
@@ -186,7 +195,7 @@ export function renderSocialActions({
     if (isHeart && isLiked) {
       const ripple = win(p, 0.5, 0.72);
       if (ripple > 0 && ripple < 1) {
-        ctx.strokeStyle = withAlpha(config.accentColor, (1 - ripple) * 0.7);
+        ctx.strokeStyle = withAlpha(partAccent, (1 - ripple) * 0.7);
         ctx.lineWidth = 2.5 * s;
         ctx.beginPath();
         ctx.arc(0, 0, buttonR * (1 + ripple * 0.55), 0, Math.PI * 2);
@@ -199,20 +208,30 @@ export function renderSocialActions({
     const labelAlpha = clamp((popP - 0.3) * 2, 0, 1);
     ctx.save();
     ctx.globalAlpha *= labelAlpha;
-    ctx.fillStyle = isHeart && isLiked ? config.textColor : config.subTextColor;
-    setFont(ctx, 'sans', 13 * s, 700);
+    ctx.fillStyle = partColor(
+      config,
+      partId,
+      isHeart && isLiked ? config.textColor : config.subTextColor
+    );
+    setFont(ctx, 'sans', 13 * s * partSize, 700);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    drawTracked(ctx, icon.label.toUpperCase(), x, iconY + buttonR + 34 * s, 2.2 * s);
+    drawTracked(
+      ctx,
+      partText(config, partId, icon.label.toUpperCase()),
+      x,
+      iconY + buttonR + 34 * s,
+      2.2 * s
+    );
     ctx.restore();
   });
 
   // "+1" floating above the heart
-  if (isLiked) {
+  if (isLiked && !partHidden(config, 'like')) {
     const floatP = win(p, 0.5, 0.8);
     ctx.save();
     ctx.globalAlpha *= Math.sin(Math.min(floatP, 1) * Math.PI) * 0.95;
-    ctx.fillStyle = config.accentColor;
+    ctx.fillStyle = partColor(config, 'like', config.accentColor);
     setFont(ctx, 'sans', 20 * s, 800);
     ctx.textAlign = 'center';
     ctx.fillText('+1', -1.5 * spacing, iconY - 66 * s - floatP * 30 * s);
@@ -221,7 +240,7 @@ export function renderSocialActions({
 
   // Click particles
   const burstP = win(p, 0.48, 0.86);
-  if (burstP > 0 && burstP < 1 && config.particleDensity > 0) {
+  if (burstP > 0 && burstP < 1 && config.particleDensity > 0 && !partHidden(config, 'particles')) {
     const rng = mulberry32(7331);
     const count = Math.round(14 * config.particleDensity);
     for (let i = 0; i < count; i++) {
@@ -235,7 +254,8 @@ export function renderSocialActions({
       const py = iconY + Math.sin(angle) * dist * life + life * life * 30 * s;
       ctx.save();
       ctx.globalAlpha *= (1 - life) * 0.9;
-      ctx.fillStyle = i % 3 === 0 ? config.secondaryAccent : config.accentColor;
+      ctx.fillStyle =
+        i % 3 === 0 ? config.secondaryAccent : partColor(config, 'particles', config.accentColor);
       ctx.beginPath();
       ctx.arc(px, py, size * (1 - life * 0.3), 0, Math.PI * 2);
       ctx.fill();
@@ -250,9 +270,10 @@ export function renderSocialActions({
   const footerParts = [config.showHandle ? config.handleText : '', config.showSubtitle ? config.secondaryText : ''].filter(
     (t) => t && t.trim().length > 0
   );
-  if (footerParts.length > 0) {
+  if (footerParts.length > 0 && !partHidden(config, 'footer')) {
     const footerText = footerParts.join('   •   ');
-    setFont(ctx, 'sans', 19 * s, 500);
+    const footerScale = partScale(config, 'footer');
+    setFont(ctx, 'sans', 19 * s * footerScale, 500);
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
     const textW = ctx.measureText(footerText).width;
@@ -264,8 +285,8 @@ export function renderSocialActions({
       initial: config.primaryText,
       zoom: config.avatarZoom
     });
-    ctx.fillStyle = config.subTextColor;
-    setFont(ctx, 'sans', 19 * s, 500);
+    ctx.fillStyle = partColor(config, 'footer', config.subTextColor);
+    setFont(ctx, 'sans', 19 * s * footerScale, 500);
     ctx.fillText(footerText, startX + avatarR * 2 + 14 * s, footerY + 1 * s);
   }
 
@@ -286,7 +307,7 @@ export function renderSocialActions({
     y += 110 * s * cursorOut;
     ctx.save();
     ctx.globalAlpha *= clamp(cursorIn * 2, 0, 1) * (1 - cursorOut);
-    drawCursor(ctx, x, y, 1.05 * s, squish);
+    drawCursor(ctx, x, y, 1.05 * s * partScale(config, 'cursor'), squish);
     ctx.restore();
   }
 }

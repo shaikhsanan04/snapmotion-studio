@@ -3,6 +3,7 @@ import { Moon, Sparkles, Sun } from 'lucide-react';
 import { Stage } from './components/Stage';
 import { TemplateBar } from './components/TemplateBar';
 import { ContentPanel } from './components/ContentPanel';
+import { ElementsPanel } from './components/ElementsPanel';
 import { StylePanel } from './components/StylePanel';
 import { ExportPanel } from './components/ExportPanel';
 import { renderFrame } from './canvas';
@@ -30,7 +31,7 @@ function loadConfig(): Config {
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<Config>;
       if (isTemplateId(parsed.template)) {
-        return { ...BASE_CONFIG, ...parsed } as Config;
+        return { ...BASE_CONFIG, ...parsed, parts: parsed.parts ?? {} } as Config;
       }
     }
   } catch {
@@ -50,6 +51,7 @@ function loadTheme(): boolean {
 export default function App() {
   const [darkUi, setDarkUi] = useState(loadTheme);
   const [config, setConfig] = useState<Config>(loadConfig);
+  const [leftTab, setLeftTab] = useState<'content' | 'elements'>('content');
   const [bgMode, setBgMode] = useState<BgMode>('transparent');
   const [resolution, setResolution] = useState<Resolution>('1080p');
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
@@ -377,14 +379,46 @@ export default function App() {
         <div className="mt-3 grid grid-cols-1 gap-3 min-[1120px]:grid-cols-[300px_minmax(0,1fr)_320px] 2xl:grid-cols-[320px_minmax(0,1fr)_340px]">
           {/* Left rail */}
           <aside className="order-2 flex flex-col gap-3 pb-8 min-[1120px]:order-1 min-[1120px]:max-h-[calc(100vh-15rem)] min-[1120px]:overflow-y-auto min-[1120px]:pr-0.5 panel-scroll rail-mask">
-            <ContentPanel
-              config={config}
-              patch={patch}
-              avatarUrl={avatarUrl}
-              onAvatarFile={handleAvatarFile}
-              onRemoveAvatar={() => setAvatarUrl(null)}
-              onReset={handleReset}
-            />
+            <div
+              role="group"
+              aria-label="Left panel"
+              className="flex shrink-0 gap-0.5 rounded-field border border-hairline bg-hairline-soft p-0.5"
+            >
+              {([
+                { id: 'content', label: 'Content' },
+                { id: 'elements', label: 'Elements' }
+              ] as const).map((tab) => {
+                const active = leftTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setLeftTab(tab.id)}
+                    aria-pressed={active}
+                    className={`h-8 flex-1 rounded-[4px] text-[11px] font-medium transition-colors ${
+                      active
+                        ? 'border border-hairline bg-raised text-ink shadow-whisper'
+                        : 'border border-transparent text-mute hover:text-ink'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            {leftTab === 'content' ? (
+              <ContentPanel
+                config={config}
+                patch={patch}
+                avatarUrl={avatarUrl}
+                onAvatarFile={handleAvatarFile}
+                onRemoveAvatar={() => setAvatarUrl(null)}
+                onReset={handleReset}
+              />
+            ) : (
+              <ElementsPanel config={config} patch={patch} />
+            )}
           </aside>
 
           {/* Center stage */}

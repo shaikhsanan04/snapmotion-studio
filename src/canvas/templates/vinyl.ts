@@ -13,6 +13,7 @@ import {
   TAU,
   win
 } from '../../lib/math';
+import { partColor, partHidden, partScale } from '../parts';
 import {
   drawAvatar,
   drawIcon,
@@ -214,26 +215,30 @@ export function renderNowPlaying({
   ctx.restore();
 
   // Floating notes
+  const noteColor = partColor(config, 'notes', config.accentColor);
+  const noteScale = partScale(config, 'notes');
   const noteCount = 9;
-  for (let i = 0; i < noteCount; i++) {
-    const rng = mulberry32(9001 + i * 131);
-    const xBase = discCx + randBetween(rng, -discR * 0.95, discR * 0.95);
-    const phase = randBetween(rng, 0, 1);
-    const q = (p * 0.85 + phase) % 1;
-    const y = discCy + discR * 0.95 - q * discR * 1.9;
-    const x = xBase + Math.sin(q * TAU * 1.4 + phase * TAU) * 26 * u;
-    const alpha = Math.sin(q * Math.PI) * 0.85;
-    const size = randBetween(rng, 16, 30) * u;
-    const rot = Math.sin(q * TAU + phase) * 0.28;
-    ctx.save();
-    ctx.globalAlpha *= alpha;
-    ctx.translate(x, y);
-    ctx.rotate(rot);
-    drawIcon(ctx, 'music', 0, 0, size, {
-      color: i % 2 === 0 ? config.accentColor : config.secondaryAccent,
-      lineWidth: 1.8
-    });
-    ctx.restore();
+  if (!partHidden(config, 'notes')) {
+    for (let i = 0; i < noteCount; i++) {
+      const rng = mulberry32(9001 + i * 131);
+      const xBase = discCx + randBetween(rng, -discR * 0.95, discR * 0.95);
+      const phase = randBetween(rng, 0, 1);
+      const q = (p * 0.85 + phase) % 1;
+      const y = discCy + discR * 0.95 - q * discR * 1.9;
+      const x = xBase + Math.sin(q * TAU * 1.4 + phase * TAU) * 26 * u;
+      const alpha = Math.sin(q * Math.PI) * 0.85;
+      const size = randBetween(rng, 16, 30) * u * noteScale;
+      const rot = Math.sin(q * TAU + phase) * 0.28;
+      ctx.save();
+      ctx.globalAlpha *= alpha;
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      drawIcon(ctx, 'music', 0, 0, size, {
+        color: i % 2 === 0 ? noteColor : config.secondaryAccent,
+        lineWidth: 1.8
+      });
+      ctx.restore();
+    }
   }
 
   // Now playing pill
@@ -242,7 +247,7 @@ export function renderNowPlaying({
   const pillH = 100 * u;
   const pillP = easeOutBack(win(p, 0.38, 0.58), 1.8);
 
-  if (pillP > 0) {
+  if (pillP > 0 && !partHidden(config, 'pill')) {
     ctx.save();
     ctx.translate(cx, pillY + (1 - Math.min(pillP, 1)) * 30 * u);
     ctx.scale(pillP, pillP);
@@ -254,7 +259,15 @@ export function renderNowPlaying({
       ctx.shadowBlur = 36 * u;
       ctx.shadowOffsetY = 14 * u;
     }
-    fillRoundedRect(ctx, -pillW / 2, -pillH / 2, pillW, pillH, pillH / 2, config.cardBg);
+    fillRoundedRect(
+      ctx,
+      -pillW / 2,
+      -pillH / 2,
+      pillW,
+      pillH,
+      pillH / 2,
+      partColor(config, 'pill', config.cardBg)
+    );
     ctx.restore();
 
     ctx.save();
@@ -262,45 +275,56 @@ export function renderNowPlaying({
     ctx.clip();
 
     // play button
-    const playR = 32 * u;
+    const playScale = partScale(config, 'playButton');
+    const playR = 32 * u * playScale;
     const playCx = -pillW / 2 + 58 * u;
-    const playGrad = ctx.createLinearGradient(playCx - playR, -playR, playCx + playR, playR);
-    playGrad.addColorStop(0, config.accentColor);
-    playGrad.addColorStop(1, config.secondaryAccent);
-    ctx.beginPath();
-    ctx.arc(playCx, 0, playR, 0, TAU);
-    ctx.fillStyle = playGrad;
-    ctx.fill();
-    drawIcon(ctx, 'play', playCx + 2 * u, 0, 22 * u, {
-      color: '#ffffff',
-      filled: true,
-      stroke: false
-    });
+    if (!partHidden(config, 'playButton')) {
+      const playTint = partColor(config, 'playButton', config.accentColor);
+      const playGrad = ctx.createLinearGradient(playCx - playR, -playR, playCx + playR, playR);
+      playGrad.addColorStop(0, playTint);
+      playGrad.addColorStop(1, config.secondaryAccent);
+      ctx.beginPath();
+      ctx.arc(playCx, 0, playR, 0, TAU);
+      ctx.fillStyle = playGrad;
+      ctx.fill();
+      drawIcon(ctx, 'play', playCx + 2 * u, 0, 22 * u * playScale, {
+        color: '#ffffff',
+        filled: true,
+        stroke: false
+      });
+    }
 
     // track text
     const textX = playCx + playR + 22 * u;
-    setFont(ctx, 'sans', 22 * u, 800);
-    ctx.fillStyle = config.textColor;
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'middle';
-    const title = truncateText(ctx, config.primaryText, pillW * 0.48);
-    ctx.fillText(title, textX, -14 * u);
+    if (!partHidden(config, 'track')) {
+      setFont(ctx, 'sans', 22 * u * partScale(config, 'track'), 800);
+      ctx.fillStyle = partColor(config, 'track', config.textColor);
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      const title = truncateText(ctx, config.primaryText, pillW * 0.48);
+      ctx.fillText(title, textX, -14 * u);
+    }
 
-    setFont(ctx, 'sans', 13.5 * u, 500);
-    ctx.fillStyle = config.subTextColor;
-    const sub = [config.handleText, config.secondaryText].filter((t) => t && t.trim()).join('  •  ');
-    ctx.fillText(truncateText(ctx, sub, pillW * 0.42), textX, 16 * u);
+    if (!partHidden(config, 'artist')) {
+      setFont(ctx, 'sans', 13.5 * u * partScale(config, 'artist'), 500);
+      ctx.fillStyle = partColor(config, 'artist', config.subTextColor);
+      const sub = [config.handleText, config.secondaryText].filter((t) => t && t.trim()).join('  •  ');
+      ctx.fillText(truncateText(ctx, sub, pillW * 0.42), textX, 16 * u);
+    }
 
     // Equaliser
-    const barColor = config.accentColor;
-    const barCount = 5;
-    const barW = 5 * u;
-    const barGap = 6 * u;
-    const eqRight = pillW / 2 - 40 * u;
-    for (let i = 0; i < barCount; i++) {
-      const h = (12 + Math.abs(Math.sin(time * 6.2 + i * 1.15)) * 30) * u;
-      const bx = eqRight - (barCount - 1 - i) * (barW + barGap);
-      fillRoundedRect(ctx, bx - barW / 2, 22 * u - h, barW, h, barW / 2, withAlpha(barColor, 0.85));
+    if (!partHidden(config, 'eq')) {
+      const eqScale = partScale(config, 'eq');
+      const barColor = partColor(config, 'eq', config.accentColor);
+      const barCount = 5;
+      const barW = 5 * u * eqScale;
+      const barGap = 6 * u * eqScale;
+      const eqRight = pillW / 2 - 40 * u;
+      for (let i = 0; i < barCount; i++) {
+        const h = (12 + Math.abs(Math.sin(time * 6.2 + i * 1.15)) * 30) * u * eqScale;
+        const bx = eqRight - (barCount - 1 - i) * (barW + barGap);
+        fillRoundedRect(ctx, bx - barW / 2, 22 * u - h, barW, h, barW / 2, withAlpha(barColor, 0.85));
+      }
     }
 
     // subtle sheen

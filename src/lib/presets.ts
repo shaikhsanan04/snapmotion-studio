@@ -119,7 +119,7 @@ export const TEMPLATES: Record<TemplateId, TemplateMeta> = {
     label: 'Follower Counter',
     short: 'Counter',
     group: 'Engagement',
-    description: 'A hero follower count-up with a growth sparkline, verified profile and avatar cluster.',
+    description: 'A hero follower count-up with a verified profile and avatar cluster.',
     icon: 'trending',
     gradient: 'from-emerald-500 to-cyan-500'
   },
@@ -596,7 +596,7 @@ export const TEMPLATE_TOGGLES: Record<TemplateId, Array<'verified' | 'bell' | 'c
   'subscribe-combo': ['verified', 'bell', 'cursor'],
   actions: ['bell', 'cursor'],
   likeBurst: ['verified'],
-  counter: ['verified', 'bell'],
+  counter: ['verified'],
   notification: ['verified', 'cursor'],
   comment: [],
   kinetic: ['verified'],
@@ -674,9 +674,7 @@ export const TEMPLATE_PARTS: Record<TemplateId, PartDef[]> = {
     { id: 'growth', label: 'Growth pill', group: 'Text', defaultColor: '#22c55e' },
     { id: 'avatar', label: 'Avatar', group: 'Media' },
     { id: 'cluster', label: 'Avatar cluster', group: 'Media' },
-    { id: 'sparkline', label: 'Growth sparkline', group: 'Details', colorKey: 'accentColor' },
-    { id: 'badge', label: 'Verified badge', group: 'Controls', toggleKey: 'showVerified' },
-    { id: 'bell', label: 'Notification bell', group: 'Controls', colorKey: 'subTextColor', toggleKey: 'showBell' }
+    { id: 'badge', label: 'Verified badge', group: 'Controls', toggleKey: 'showVerified' }
   ],
   notification: [
     { id: 'appName', label: 'App name', group: 'Text', colorKey: 'subTextColor' },

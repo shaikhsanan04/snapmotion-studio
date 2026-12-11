@@ -1,17 +1,9 @@
 // ============================================================================
-// Template: Follower counter  (hero count-up + sparkline)
+// Template: Follower counter  (hero count-up)
 // ============================================================================
 
 import type { FrameArgs } from '../../types';
-import {
-  clamp,
-  easeInCubic,
-  easeOutBack,
-  easeOutCubic,
-  mulberry32,
-  randBetween,
-  win
-} from '../../lib/math';
+import { clamp, easeInCubic, easeOutBack, easeOutCubic, win } from '../../lib/math';
 import { partColor, partHidden, partScale, partText } from '../parts';
 import {
   drawAvatar,
@@ -158,48 +150,8 @@ export function renderFollowerCounter({
   }
   ctx.restore();
 
-  // ---------- Sparkline + bell, sharing the header row ----------
-  const bellX = cardW / 2 - padX - 17 * u;
-  const bellR = 17 * u;
-
-  if (!partHidden(config, 'sparkline')) {
-    const chartScale = partScale(config, 'sparkline');
-    const chartH = 40 * u * chartScale;
-    const chartW = 116 * u * chartScale;
-    const chartRight = bellX - bellR - 16 * u;
-    drawSparkline(
-      ctx,
-      chartRight - chartW,
-      headY - chartH / 2,
-      chartW,
-      chartH,
-      partColor(config, 'sparkline', accent),
-      easeOutCubic(win(p, 0.16, 0.78)),
-      u
-    );
-  }
-
-  if (config.showBell) {
-    const ringP = win(p, 0.3, 0.58);
-    const angle = ringP > 0 && ringP < 1 ? Math.sin(ringP * Math.PI * 6) * (1 - ringP) * 0.32 : 0;
-
-    ctx.save();
-    ctx.translate(bellX, headY);
-    fillRoundedRect(ctx, -bellR, -bellR, bellR * 2, bellR * 2, 11 * u, dark ? 'rgba(255,255,255,0.055)' : 'rgba(15,15,20,0.03)');
-    roundedRectPath(ctx, -bellR + 0.5, -bellR + 0.5, bellR * 2 - 1, bellR * 2 - 1, 11 * u);
-    ctx.strokeStyle = dark ? 'rgba(255,255,255,0.1)' : 'rgba(15,15,20,0.08)';
-    ctx.lineWidth = 1 * u;
-    ctx.stroke();
-    ctx.rotate(angle);
-    drawIcon(ctx, 'bell', 0, 0.5 * u, 15 * u * partScale(config, 'bell'), {
-      color: withAlpha(partColor(config, 'bell', subText), 0.92),
-      lineWidth: 1.9
-    });
-    ctx.restore();
-  }
-
   // ---------- Eyebrow label ----------
-  const labelY = -16 * u;
+  const labelY = -30 * u;
   if (!partHidden(config, 'followersLabel')) {
     const labelIn = easeOutCubic(win(p, 0.1, 0.26));
     ctx.save();
@@ -233,7 +185,7 @@ export function renderFollowerCounter({
   // Thin-space grouping: a comma at this display size reads as a stray tick,
   // so the hero number groups its digits with air instead.
   const shown = Math.round(value).toLocaleString('en-US').replace(/,/g, '\u2009');
-  const numberY = 52 * u;
+  const numberY = 54 * u;
   const numberIn = easeOutCubic(win(p, 0.12, 0.3));
 
   let numberW = 0;
@@ -326,15 +278,24 @@ export function renderFollowerCounter({
     ctx.lineWidth = 1 * u;
     ctx.stroke();
 
-    drawIcon(ctx, 'arrowUp', pillX + 19 * u * growthScale, footY, 13 * u * growthScale, {
+    const iconSize = 13 * u * growthScale;
+    drawIcon(ctx, 'arrowUp', pillX + 19 * u * growthScale, footY, iconSize, {
       color: growthColor,
       lineWidth: 2.4
     });
     ctx.fillStyle = growthColor;
     setFont(ctx, 'sans', 13.5 * u * growthScale, 600);
     ctx.textAlign = 'left';
-    ctx.fillText(growthText, pillX + 33 * u * growthScale, footY + 0.5 * u);
+    // Centre the ink of the label on the arrow's optical centre, not the em box.
+    ctx.textBaseline = 'alphabetic';
+    const textMetrics = ctx.measureText(growthText);
+    const iconCenterY = footY + 0.05 * iconSize;
+    const textBaselineY =
+      iconCenterY +
+      (textMetrics.actualBoundingBoxAscent - textMetrics.actualBoundingBoxDescent) / 2;
+    ctx.fillText(growthText, pillX + 33 * u * growthScale, textBaselineY);
     ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
   }
 
   if (!partHidden(config, 'cluster')) {
@@ -376,89 +337,6 @@ export function renderFollowerCounter({
   shineSweep(ctx, -cardW / 2, -cardH / 2, cardW, cardH, radius, win(p, 0.56, 0.74), dark ? 0.07 : 0.18);
 
   ctx.restore(); // card clip
-  ctx.restore();
-}
-
-// ---------------------------------------------------------------------------
-// Sparkline
-// ---------------------------------------------------------------------------
-
-function drawSparkline(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  color: string,
-  progress: number,
-  u: number
-) {
-  if (progress <= 0) return;
-
-  const rng = mulberry32(771);
-  const points = Array.from({ length: 10 }, (_, i) => ({
-    x: i / 9,
-    y: 0.88 - i * 0.066 + randBetween(rng, -0.085, 0.085)
-  }));
-
-  const count = Math.max(2, Math.ceil(points.length * progress));
-  const visible = points.slice(0, count);
-  const px = (pt: { x: number }) => x + pt.x * w;
-  const py = (pt: { y: number }) => y + pt.y * h;
-
-  ctx.save();
-  ctx.globalAlpha *= clamp(progress * 3, 0, 1);
-
-  // Smooth growth curve
-  const trace = () => {
-    ctx.beginPath();
-    ctx.moveTo(px(visible[0]), py(visible[0]));
-    for (let i = 1; i < visible.length; i++) {
-      const prev = visible[i - 1];
-      const cur = visible[i];
-      const mx = (px(prev) + px(cur)) / 2;
-      const my = (py(prev) + py(cur)) / 2;
-      ctx.quadraticCurveTo(px(prev), py(prev), mx, my);
-    }
-    const last = visible[visible.length - 1];
-    ctx.lineTo(px(last), py(last));
-  };
-
-  // Area
-  trace();
-  ctx.lineTo(px(visible[visible.length - 1]), y + h);
-  ctx.lineTo(px(visible[0]), y + h);
-  ctx.closePath();
-  const fill = ctx.createLinearGradient(0, y, 0, y + h);
-  fill.addColorStop(0, withAlpha(color, 0.22));
-  fill.addColorStop(1, withAlpha(color, 0));
-  ctx.fillStyle = fill;
-  ctx.fill();
-
-  // Line
-  trace();
-  ctx.strokeStyle = withAlpha(color, 0.92);
-  ctx.lineWidth = 2.2 * u;
-  ctx.lineJoin = 'round';
-  ctx.lineCap = 'round';
-  ctx.stroke();
-
-  // End dot with a soft halo
-  if (progress > 0.94) {
-    const last = visible[visible.length - 1];
-    const halo = ctx.createRadialGradient(px(last), py(last), 0, px(last), py(last), 9 * u);
-    halo.addColorStop(0, withAlpha(color, 0.45));
-    halo.addColorStop(1, withAlpha(color, 0));
-    ctx.fillStyle = halo;
-    ctx.beginPath();
-    ctx.arc(px(last), py(last), 9 * u, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.arc(px(last), py(last), 3.1 * u, 0, Math.PI * 2);
-    ctx.fillStyle = color;
-    ctx.fill();
-  }
-
   ctx.restore();
 }
 
